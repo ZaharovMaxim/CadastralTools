@@ -18,6 +18,12 @@ Public Class StructureElement
         <Description("Блок")> block = 4
         <Description("Текст")> text = 5
         <Description("Мультивыноска")> leader = 6
+        <Description("Мультилиния")> mLine = 7
+        <Description("Таблица")> table = 8
+        <Description("Размер")> dimension = 9
+        <Description("Характерная линия")> featureLine = 10
+        <Description("ТочкаCOGO")> pointCOGO = 11
+        <Description("Примечание для линий")> notelineLabel = 12
     End Enum
     Public Enum classObject
         <Description("Иной объект")> OtherElement = 0
@@ -345,6 +351,36 @@ Public Class StructureElement
     ' Handle'и внутренних островков и вложенных контуров, врезанных в объект как дырки
     '(заполняется при объединении геометрии; для экспорта объекта в отдельный DWG)
     Public ListHandleIslands As New List(Of String)
+
+    Public Shared Function createStructureElement(ByVal nameCategory As String, ByVal nameTable As String, ByVal typeGeometry As typeGeometryObject, ByVal deskObject As String, ByVal tablePS As String, ByVal idStructures As String, ByVal keyParameters As String, ByVal handle As String) As StructureElement
+        Dim result As StructureElement = New StructureElement
+        result.Label = nameCategory
+        If nameCategory Like "Проект планировки и межевания территории" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.TERRITORIAL_PLANNING
+        ElseIf nameCategory Like "Земельный кадастр" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.LAND_CADASTRAL
+        ElseIf nameCategory Like "Проектирование автомобильных дорог" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.ROADS
+        ElseIf nameCategory Like "Искусственные сооружения" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.STRUCTURES
+        ElseIf nameCategory Like "Благоустройство и озеленение территории" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.LAND_CADASTRAL
+        ElseIf nameCategory Like "Топография" Then
+            result.NameClassObject = CadastralTools.StructureElement.classObject.TOPOGRAPHY
+        End If
+        result.TypeGeometry = typeGeometry
+        'result.NameTypeObject = nameObject.ProjectPoint
+        result.TableObject = nameTable
+        result.Description = deskObject
+        result.TablePS = tablePS
+        result.IdStructure = idStructures
+        result.IdElement = Guid.NewGuid.ToString
+        result.IdObject = handle
+        result.KeyParameter = keyParameters
+        Return result
+    End Function
+
+
 
     Public Shared Function GetEnumDescriptionByName(enumType As Type, enumName As String) As String
         ' Проверяем, что переданный тип действительно является перечислением

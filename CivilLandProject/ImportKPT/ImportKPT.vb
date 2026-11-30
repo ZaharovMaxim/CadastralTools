@@ -1194,7 +1194,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "land_record" Then
                             boolParcel = False
                             Dim userParcel As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userParcel.Add("LABEL", "Кадастровый участок учтенный")
+                            userParcel.Add("LABEL", ValTypeObject)
                             userParcel.Add("PS", "LAND_CADASTRAL_PARCEL")
                             userParcel.Add("NameTypeObject", StructureElement.nameObject.CadastralParcel)
                             userParcel.Add("Cad_number", Cad_Number)
@@ -1251,7 +1251,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "build_record" Then
                             boolBuild = False
                             Dim userBuild As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userBuild.Add("LABEL", "Здание (строение)")
+                            userBuild.Add("LABEL", ValTypeObject)
                             userBuild.Add("PS", "LAND_CADASTRAL_BUILDING")
                             userBuild.Add("NameTypeObject", StructureElement.nameObject.CadastralBilding)
                             userBuild.Add("Cad_number", Cad_Number)
@@ -1297,7 +1297,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "construction_record" Then
                             boolconstruction = False
                             Dim userConstruction As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userConstruction.Add("LABEL", "Сооружение")
+                            userConstruction.Add("LABEL", ValTypeObject)
                             userConstruction.Add("PS", "LAND_CADASTRAL_CONSTRUCTION")
                             userConstruction.Add("NameTypeObject", StructureElement.nameObject.Construction)
                             userConstruction.Add("Cad_number", Cad_Number)
@@ -1318,6 +1318,7 @@ Public Class ImportKPT
                             Using fs As New FileStream(filePath, FileMode.Create, FileAccess.Write)
                                 fs.Write(jsonBytes, 0, jsonBytes.Length)
                             End Using
+                            ValTypeObject = ""
                             Cad_Number = ""
                             Cad_Number_Short = ""
                             baseParameters = ""
@@ -1333,7 +1334,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "object_under_construction_record" Then
                             boolunderconstruction = False
                             Dim userBuild As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userBuild.Add("LABEL", "Объект незавершенного строительства")
+                            userBuild.Add("LABEL", ValTypeObject)
                             userBuild.Add("PS", "LAND_CADASTRAL_UNFINISHED_CONSTRUCTION")
                             userBuild.Add("NameTypeObject", StructureElement.nameObject.CadastralUnderConstruction)
                             userBuild.Add("Cad_number", Cad_Number)
@@ -1354,6 +1355,7 @@ Public Class ImportKPT
                             Using fs As New FileStream(filePath, FileMode.Create, FileAccess.Write)
                                 fs.Write(jsonBytes, 0, jsonBytes.Length)
                             End Using
+                            ValTypeObject = ""
                             Cad_Number = ""
                             Cad_Number_Short = ""
                             purpose_build = ""
@@ -1370,7 +1372,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "municipal_boundary_record" Or NameBlock Like "inhabited_locality_boundary_record" Then
                             boolboundary = False
                             Dim userBound As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userBound.Add("LABEL", "Административная граница")
+                            userBound.Add("LABEL", type_boundary)
                             userBound.Add("PS", "LAND_CADASTRAL_BOUNDARY")
                             If NameBlock Like "municipal_boundary_record" Then
                                 userBound.Add("NameTypeObject", StructureElement.nameObject.MunicipalBoundary)
@@ -1475,7 +1477,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "coastline_record" Then
                             boolcoastline = False
                             Dim userCoatLine As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userCoatLine.Add("LABEL", "Береговая линия (граница водного объекта)")
+                            userCoatLine.Add("LABEL", type_boundary)
                             userCoatLine.Add("PS", "LAND_CADASTRAL_COASTLINE")
                             userCoatLine.Add("NameTypeObject", StructureElement.nameObject.WaterBoundary)
                             userCoatLine.Add("Reg_numb_border", RegNumbZone)
@@ -1503,7 +1505,7 @@ Public Class ImportKPT
                         ElseIf NameBlock Like "public_easement_record" Then
                             boolcoastline = False
                             Dim userBound As Dictionary(Of String, Object) = New Dictionary(Of String, Object)
-                            userBound.Add("LABEL", "Зона публичного сервитута")
+                            userBound.Add("LABEL", type_boundary)
                             userBound.Add("PS", "LAND_CADASTRAL_BOUNDARY")
                             userBound.Add("NameTypeObject", StructureElement.nameObject.PublicEasement)
                             userBound.Add("Reg_numb_border", RegNumbZone)

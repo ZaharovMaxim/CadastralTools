@@ -194,6 +194,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="CivilLandProject\WinFormDataGrid.vb" />
+    <Compile Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.Designer.vb">
+      <DependentUpon>FormProjectFence.vb</DependentUpon>
+    </Compile>
+    <Compile Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="WinForms\FormUpdateProgram.Designer.vb">
       <DependentUpon>FormUpdateProgram.vb</DependentUpon>
     </Compile>
@@ -234,6 +240,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\CadastralForms\FormSelectObject.resx">
       <DependentUpon>FormSelectObject.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.resx">
+      <DependentUpon>FormProjectFence.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\FormUpdateProgram.resx">
       <DependentUpon>FormUpdateProgram.vb</DependentUpon>

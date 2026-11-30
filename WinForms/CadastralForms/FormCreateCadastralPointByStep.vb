@@ -21,6 +21,12 @@ Public Class FormCreateCadastralPointByStep
     Public boolTrim As Boolean = False
     Public boolTolerance As Boolean = False
     Public dopusk As Double = 0
+    Public rotateBlk As Boolean = False
+    Public writeNumber As Boolean = False
+    Public prefNumber As String = ""
+    Public arrayPSFied As String(,) = {}
+    Public dictPropertiesPoint As Dictionary(Of String, String) = New Dictionary(Of String, String)
+    Public listLayerDwg As List(Of String) = New List(Of String)
 
     Public Sub New(Optional scaleUserPoint As Integer = 1000, Optional generalDir As String = "", Optional listLayer As List(Of String) = Nothing)
         ' Этот вызов является обязательным для конструктора.
@@ -31,9 +37,10 @@ Public Class FormCreateCadastralPointByStep
             PutchTemlateXML = dictTemplates.ElementAt(0).Value
             PutchTemlateDwg = PutchTemlateXML.Replace(".xml", ".dwg")
         End If
-        If IsNothing(listLayer) = False Then
-
+        If IsNothing(listLayer) = True Then
+            listLayerDwg = New List(Of String) From {"0"}
         End If
+        CBox_layer.DataSource = listLayer
     End Sub
     Private Sub FormCreateCadastralPointByStep_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
@@ -107,6 +114,37 @@ Public Class FormCreateCadastralPointByStep
                             Next i
                             ComboBox_AttrName.DataSource = listAttrib
                         End If
+                        'читаем все свойства объекта
+                        Dim ArrayPS As String(,) = {}
+                        Dim namePs As String = MathFunction.findValueToArray2d(propertyObject, "PS")
+                        Dim tempLayerName As String = MathFunction.findValueToArray2d(propertyObject, "Layer")
+                        Dim scaleBlk As Double = Val(MathFunction.findValueToArray2d(propertyObject, "Scale"))
+                        If scaleBlk < -0 Then
+                            scaleBlk = 1
+                        End If
+                        NUpD_scale.Value = scaleBlk
+                        If IsNothing(tempLayerName) = False Then
+                            If tempLayerName.Trim.Length > 0 Then
+                                If listLayerDwg.Contains(tempLayerName) = False Then
+                                    listLayerDwg.Add(tempLayerName)
+                                    CBox_layer.DataSource = listLayerDwg
+                                    CBox_layer.Text = tempLayerName
+                                End If
+                            End If
+                        End If
+                        Dim boolReadDataPS As Boolean = TemplateXML.FuncReadTablePSToXML(PutchTemlateXML, namePs, ArrayPS)
+                        DGridView_PropertySet.Rows.Clear()
+                        If ArrayPS.Length > 0 Then
+                            DGridView_PropertySet.Rows.Add(ArrayPS.GetUpperBound(1) + 1)
+                            For i As Integer = 0 To ArrayPS.GetUpperBound(1)
+                                Dim nameField As String = ArrayPS(0, i)
+                                Dim deskField As String = ArrayPS(2, i)
+                                Dim value As String = ArrayPS(4, i)
+                                DGridView_PropertySet.Rows(i).Tag = nameField
+                                DGridView_PropertySet.Rows(i).Cells(0).Value = deskField
+                                DGridView_PropertySet.Rows(i).Cells(1).Value = value
+                            Next i
+                        End If
                     End If
                 End If
             End If
@@ -121,8 +159,8 @@ Public Class FormCreateCadastralPointByStep
             PutchTemlateXML = dictTemplates.Item(selectTemplateXML)
             PutchTemlateDwg = PutchTemlateXML.Replace(".xml", ".dwg")
         End If
-        categoryZN = ComboBox_TableZN.Text
-        tableZN = ComboBox_TypeObject.Text
+        categoryZN = ComboBox_CategoryZN.Text
+        tableZN = ComboBox_TableZN.Text
         deskObject = ComboBox_TypeObject.Text
         nameAttribyteNumber = ComboBox_AttrName.Text
 
@@ -136,6 +174,27 @@ Public Class FormCreateCadastralPointByStep
         If RButton_len.Checked = True Then boolTrim = True
         If RButton_distLimit.Checked = True Then boolTolerance = True
         dopusk = NUpD_distance.Value
+        For i As Integer = 0 To DGridView_PropertySet.Rows.Count - 1
+            Dim nameField As String = DGridView_PropertySet.Rows(i).Tag
+            Dim value As String = DGridView_PropertySet.Rows(i).Cells(1).Value
+            If IsNothing(value) = True Then value = ""
+            If IsNothing(nameField) = True Then Continue For
+            If nameField.Trim.Length = 0 Then Continue For
+            If dictPropertiesPoint.ContainsKey(nameField) = False Then
+                dictPropertiesPoint.Add(nameField, value)
+            End If
+        Next
+        If CBox_RotateBlk.Checked = True Then
+            rotateBlk = True
+        Else
+            rotateBlk = False
+        End If
+        If CkBox_WriteNumber.Checked = True Then
+            writeNumber = False
+        Else
+            writeNumber = True
+        End If
+        prefNumber = TextBox_prefNumber.Text
         Me.Hide()
     End Sub
 
@@ -149,6 +208,10 @@ Public Class FormCreateCadastralPointByStep
     End Sub
 
     Private Sub NUpD_distance_ValueChanged(sender As Object, e As EventArgs) Handles NUpD_distance.ValueChanged
+
+    End Sub
+
+    Private Sub NUpD_step_ValueChanged(sender As Object, e As EventArgs) Handles NUpD_step.ValueChanged
 
     End Sub
 End Class

@@ -58,7 +58,6 @@ Public Class WinFormDataGrid
         userDataGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         Return True
     End Function
-
     'функция создает json из dataGrid
     Public Shared Function serializeWinFormDataGridToJson(ByVal userDataGrid As Windows.Forms.DataGridView) As String
         Try

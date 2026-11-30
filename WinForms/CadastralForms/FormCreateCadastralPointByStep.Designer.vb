@@ -23,6 +23,11 @@ Partial Class FormCreateCadastralPointByStep
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
+        Me.CkBox_WriteNumber = New System.Windows.Forms.CheckBox()
+        Me.CBox_RotateBlk = New System.Windows.Forms.CheckBox()
+        Me.DGridView_PropertySet = New System.Windows.Forms.DataGridView()
+        Me.Column1 = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.Column2 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.Label10 = New System.Windows.Forms.Label()
         Me.CBox_layer = New System.Windows.Forms.ComboBox()
         Me.Label9 = New System.Windows.Forms.Label()
@@ -54,7 +59,10 @@ Partial Class FormCreateCadastralPointByStep
         Me.Label18 = New System.Windows.Forms.Label()
         Me.Btn_Cancel = New System.Windows.Forms.Button()
         Me.Btn_OK = New System.Windows.Forms.Button()
+        Me.TextBox_prefNumber = New System.Windows.Forms.TextBox()
+        Me.Label11 = New System.Windows.Forms.Label()
         Me.GroupBox1.SuspendLayout()
+        CType(Me.DGridView_PropertySet, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpD_ArrtibOffset, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpD_attribHeight, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpD_scale, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -67,6 +75,11 @@ Partial Class FormCreateCadastralPointByStep
         '
         'GroupBox1
         '
+        Me.GroupBox1.Controls.Add(Me.Label11)
+        Me.GroupBox1.Controls.Add(Me.TextBox_prefNumber)
+        Me.GroupBox1.Controls.Add(Me.CkBox_WriteNumber)
+        Me.GroupBox1.Controls.Add(Me.CBox_RotateBlk)
+        Me.GroupBox1.Controls.Add(Me.DGridView_PropertySet)
         Me.GroupBox1.Controls.Add(Me.Label10)
         Me.GroupBox1.Controls.Add(Me.CBox_layer)
         Me.GroupBox1.Controls.Add(Me.Label9)
@@ -89,10 +102,53 @@ Partial Class FormCreateCadastralPointByStep
         Me.GroupBox1.Controls.Add(Me.NUpD_step)
         Me.GroupBox1.Location = New System.Drawing.Point(11, 157)
         Me.GroupBox1.Name = "GroupBox1"
-        Me.GroupBox1.Size = New System.Drawing.Size(397, 312)
+        Me.GroupBox1.Size = New System.Drawing.Size(397, 444)
         Me.GroupBox1.TabIndex = 0
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "Параметры"
+        '
+        'CkBox_WriteNumber
+        '
+        Me.CkBox_WriteNumber.AutoSize = True
+        Me.CkBox_WriteNumber.Location = New System.Drawing.Point(213, 335)
+        Me.CkBox_WriteNumber.Name = "CkBox_WriteNumber"
+        Me.CkBox_WriteNumber.Size = New System.Drawing.Size(139, 17)
+        Me.CkBox_WriteNumber.TabIndex = 22
+        Me.CkBox_WriteNumber.Text = "Не записывать номер"
+        Me.CkBox_WriteNumber.UseVisualStyleBackColor = True
+        '
+        'CBox_RotateBlk
+        '
+        Me.CBox_RotateBlk.AutoSize = True
+        Me.CBox_RotateBlk.Checked = True
+        Me.CBox_RotateBlk.CheckState = System.Windows.Forms.CheckState.Checked
+        Me.CBox_RotateBlk.Location = New System.Drawing.Point(213, 312)
+        Me.CBox_RotateBlk.Name = "CBox_RotateBlk"
+        Me.CBox_RotateBlk.Size = New System.Drawing.Size(178, 17)
+        Me.CBox_RotateBlk.TabIndex = 21
+        Me.CBox_RotateBlk.Text = "Развернуть блок вдоль линии"
+        Me.CBox_RotateBlk.UseVisualStyleBackColor = True
+        '
+        'DGridView_PropertySet
+        '
+        Me.DGridView_PropertySet.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        Me.DGridView_PropertySet.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.Column1, Me.Column2})
+        Me.DGridView_PropertySet.Location = New System.Drawing.Point(5, 108)
+        Me.DGridView_PropertySet.Name = "DGridView_PropertySet"
+        Me.DGridView_PropertySet.Size = New System.Drawing.Size(386, 102)
+        Me.DGridView_PropertySet.TabIndex = 20
+        '
+        'Column1
+        '
+        Me.Column1.HeaderText = "Наименование свойства"
+        Me.Column1.Name = "Column1"
+        Me.Column1.Width = 200
+        '
+        'Column2
+        '
+        Me.Column2.HeaderText = "Значение"
+        Me.Column2.Name = "Column2"
+        Me.Column2.Width = 140
         '
         'Label10
         '
@@ -114,7 +170,7 @@ Partial Class FormCreateCadastralPointByStep
         'Label9
         '
         Me.Label9.AutoSize = True
-        Me.Label9.Location = New System.Drawing.Point(86, 292)
+        Me.Label9.Location = New System.Drawing.Point(86, 415)
         Me.Label9.Name = "Label9"
         Me.Label9.Size = New System.Drawing.Size(148, 13)
         Me.Label9.TabIndex = 17
@@ -123,7 +179,7 @@ Partial Class FormCreateCadastralPointByStep
         'NUpD_ArrtibOffset
         '
         Me.NUpD_ArrtibOffset.DecimalPlaces = 3
-        Me.NUpD_ArrtibOffset.Location = New System.Drawing.Point(6, 290)
+        Me.NUpD_ArrtibOffset.Location = New System.Drawing.Point(6, 413)
         Me.NUpD_ArrtibOffset.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpD_ArrtibOffset.Minimum = New Decimal(New Integer() {1, 0, 0, 196608})
         Me.NUpD_ArrtibOffset.Name = "NUpD_ArrtibOffset"
@@ -135,7 +191,7 @@ Partial Class FormCreateCadastralPointByStep
         'Label8
         '
         Me.Label8.AutoSize = True
-        Me.Label8.Location = New System.Drawing.Point(86, 266)
+        Me.Label8.Location = New System.Drawing.Point(86, 389)
         Me.Label8.Name = "Label8"
         Me.Label8.Size = New System.Drawing.Size(151, 13)
         Me.Label8.TabIndex = 15
@@ -144,7 +200,7 @@ Partial Class FormCreateCadastralPointByStep
         'NUpD_attribHeight
         '
         Me.NUpD_attribHeight.DecimalPlaces = 3
-        Me.NUpD_attribHeight.Location = New System.Drawing.Point(6, 264)
+        Me.NUpD_attribHeight.Location = New System.Drawing.Point(6, 387)
         Me.NUpD_attribHeight.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpD_attribHeight.Minimum = New Decimal(New Integer() {1, 0, 0, 196608})
         Me.NUpD_attribHeight.Name = "NUpD_attribHeight"
@@ -156,7 +212,7 @@ Partial Class FormCreateCadastralPointByStep
         'Label7
         '
         Me.Label7.AutoSize = True
-        Me.Label7.Location = New System.Drawing.Point(86, 240)
+        Me.Label7.Location = New System.Drawing.Point(86, 363)
         Me.Label7.Name = "Label7"
         Me.Label7.Size = New System.Drawing.Size(86, 13)
         Me.Label7.TabIndex = 13
@@ -165,7 +221,7 @@ Partial Class FormCreateCadastralPointByStep
         'NUpD_scale
         '
         Me.NUpD_scale.DecimalPlaces = 3
-        Me.NUpD_scale.Location = New System.Drawing.Point(6, 238)
+        Me.NUpD_scale.Location = New System.Drawing.Point(6, 361)
         Me.NUpD_scale.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpD_scale.Minimum = New Decimal(New Integer() {1, 0, 0, 196608})
         Me.NUpD_scale.Name = "NUpD_scale"
@@ -177,7 +233,7 @@ Partial Class FormCreateCadastralPointByStep
         'Label6
         '
         Me.Label6.AutoSize = True
-        Me.Label6.Location = New System.Drawing.Point(86, 214)
+        Me.Label6.Location = New System.Drawing.Point(86, 337)
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(99, 13)
         Me.Label6.TabIndex = 11
@@ -185,7 +241,7 @@ Partial Class FormCreateCadastralPointByStep
         '
         'NUpD_number
         '
-        Me.NUpD_number.Location = New System.Drawing.Point(6, 212)
+        Me.NUpD_number.Location = New System.Drawing.Point(6, 335)
         Me.NUpD_number.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpD_number.Name = "NUpD_number"
         Me.NUpD_number.Size = New System.Drawing.Size(74, 20)
@@ -195,7 +251,7 @@ Partial Class FormCreateCadastralPointByStep
         'Label5
         '
         Me.Label5.AutoSize = True
-        Me.Label5.Location = New System.Drawing.Point(173, 188)
+        Me.Label5.Location = New System.Drawing.Point(173, 288)
         Me.Label5.Name = "Label5"
         Me.Label5.Size = New System.Drawing.Size(139, 13)
         Me.Label5.TabIndex = 9
@@ -204,7 +260,7 @@ Partial Class FormCreateCadastralPointByStep
         'ComboBox_AttrName
         '
         Me.ComboBox_AttrName.FormattingEnabled = True
-        Me.ComboBox_AttrName.Location = New System.Drawing.Point(6, 185)
+        Me.ComboBox_AttrName.Location = New System.Drawing.Point(6, 285)
         Me.ComboBox_AttrName.Name = "ComboBox_AttrName"
         Me.ComboBox_AttrName.Size = New System.Drawing.Size(161, 21)
         Me.ComboBox_AttrName.TabIndex = 8
@@ -213,7 +269,7 @@ Partial Class FormCreateCadastralPointByStep
         '
         Me.RButton_insert.AutoSize = True
         Me.RButton_insert.Checked = True
-        Me.RButton_insert.Location = New System.Drawing.Point(6, 162)
+        Me.RButton_insert.Location = New System.Drawing.Point(6, 262)
         Me.RButton_insert.Name = "RButton_insert"
         Me.RButton_insert.Size = New System.Drawing.Size(111, 17)
         Me.RButton_insert.TabIndex = 7
@@ -224,7 +280,7 @@ Partial Class FormCreateCadastralPointByStep
         'NUpD_distance
         '
         Me.NUpD_distance.DecimalPlaces = 3
-        Me.NUpD_distance.Location = New System.Drawing.Point(248, 139)
+        Me.NUpD_distance.Location = New System.Drawing.Point(248, 239)
         Me.NUpD_distance.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpD_distance.Name = "NUpD_distance"
         Me.NUpD_distance.Size = New System.Drawing.Size(55, 20)
@@ -234,7 +290,7 @@ Partial Class FormCreateCadastralPointByStep
         'RButton_distLimit
         '
         Me.RButton_distLimit.AutoSize = True
-        Me.RButton_distLimit.Location = New System.Drawing.Point(6, 139)
+        Me.RButton_distLimit.Location = New System.Drawing.Point(6, 239)
         Me.RButton_distLimit.Name = "RButton_distLimit"
         Me.RButton_distLimit.Size = New System.Drawing.Size(248, 17)
         Me.RButton_distLimit.TabIndex = 5
@@ -244,7 +300,7 @@ Partial Class FormCreateCadastralPointByStep
         'RButton_len
         '
         Me.RButton_len.AutoSize = True
-        Me.RButton_len.Location = New System.Drawing.Point(6, 116)
+        Me.RButton_len.Location = New System.Drawing.Point(6, 216)
         Me.RButton_len.Name = "RButton_len"
         Me.RButton_len.Size = New System.Drawing.Size(175, 17)
         Me.RButton_len.TabIndex = 4
@@ -286,9 +342,11 @@ Partial Class FormCreateCadastralPointByStep
         Me.NUpD_step.ImeMode = System.Windows.Forms.ImeMode.Katakana
         Me.NUpD_step.Location = New System.Drawing.Point(6, 21)
         Me.NUpD_step.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
+        Me.NUpD_step.Minimum = New Decimal(New Integer() {1, 0, 0, 196608})
         Me.NUpD_step.Name = "NUpD_step"
         Me.NUpD_step.Size = New System.Drawing.Size(88, 20)
         Me.NUpD_step.TabIndex = 0
+        Me.NUpD_step.Value = New Decimal(New Integer() {25, 0, 0, 65536})
         '
         'GroupBox2
         '
@@ -374,7 +432,7 @@ Partial Class FormCreateCadastralPointByStep
         '
         'Btn_Cancel
         '
-        Me.Btn_Cancel.Location = New System.Drawing.Point(11, 475)
+        Me.Btn_Cancel.Location = New System.Drawing.Point(11, 607)
         Me.Btn_Cancel.Name = "Btn_Cancel"
         Me.Btn_Cancel.Size = New System.Drawing.Size(120, 30)
         Me.Btn_Cancel.TabIndex = 50
@@ -383,18 +441,34 @@ Partial Class FormCreateCadastralPointByStep
         '
         'Btn_OK
         '
-        Me.Btn_OK.Location = New System.Drawing.Point(288, 475)
+        Me.Btn_OK.Location = New System.Drawing.Point(288, 607)
         Me.Btn_OK.Name = "Btn_OK"
         Me.Btn_OK.Size = New System.Drawing.Size(120, 30)
         Me.Btn_OK.TabIndex = 50
         Me.Btn_OK.Text = "ОК"
         Me.Btn_OK.UseVisualStyleBackColor = True
         '
+        'TextBox_prefNumber
+        '
+        Me.TextBox_prefNumber.Location = New System.Drawing.Point(5, 309)
+        Me.TextBox_prefNumber.Name = "TextBox_prefNumber"
+        Me.TextBox_prefNumber.Size = New System.Drawing.Size(75, 20)
+        Me.TextBox_prefNumber.TabIndex = 23
+        '
+        'Label11
+        '
+        Me.Label11.AutoSize = True
+        Me.Label11.Location = New System.Drawing.Point(89, 312)
+        Me.Label11.Name = "Label11"
+        Me.Label11.Size = New System.Drawing.Size(94, 13)
+        Me.Label11.TabIndex = 24
+        Me.Label11.Text = "Префикс номера"
+        '
         'FormCreateCadastralPointByStep
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(420, 517)
+        Me.ClientSize = New System.Drawing.Size(420, 649)
         Me.Controls.Add(Me.Btn_OK)
         Me.Controls.Add(Me.Btn_Cancel)
         Me.Controls.Add(Me.GroupBox2)
@@ -403,6 +477,7 @@ Partial Class FormCreateCadastralPointByStep
         Me.Text = "Вставить блоки"
         Me.GroupBox1.ResumeLayout(False)
         Me.GroupBox1.PerformLayout()
+        CType(Me.DGridView_PropertySet, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpD_ArrtibOffset, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpD_attribHeight, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpD_scale, System.ComponentModel.ISupportInitialize).EndInit()
@@ -447,4 +522,11 @@ Partial Class FormCreateCadastralPointByStep
     Friend WithEvents NUpD_scale As Windows.Forms.NumericUpDown
     Friend WithEvents Label10 As Windows.Forms.Label
     Friend WithEvents CBox_layer As Windows.Forms.ComboBox
+    Friend WithEvents DGridView_PropertySet As Windows.Forms.DataGridView
+    Friend WithEvents Column1 As Windows.Forms.DataGridViewTextBoxColumn
+    Friend WithEvents Column2 As Windows.Forms.DataGridViewTextBoxColumn
+    Friend WithEvents CkBox_WriteNumber As Windows.Forms.CheckBox
+    Friend WithEvents CBox_RotateBlk As Windows.Forms.CheckBox
+    Friend WithEvents Label11 As Windows.Forms.Label
+    Friend WithEvents TextBox_prefNumber As Windows.Forms.TextBox
 End Class

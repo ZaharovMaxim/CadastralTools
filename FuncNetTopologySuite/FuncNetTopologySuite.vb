@@ -1306,6 +1306,17 @@ Public Class FuncNetTopologySuite
         Dim last1 As Coordinate = line.GetCoordinateN(line.NumPoints - 1)
         Return NormalizeAngle(Math.Atan2(last1.Y - last0.Y, last1.X - last0.X))
     End Function
+    'направление между двумя точками от первой ко второй (угол в радианах)
+    Public Shared Function GetDirectionPoints(firstPoint As Point, secondPoint As Point) As Double
+        If firstPoint Is Nothing OrElse secondPoint Is Nothing Then
+            Throw New ArgumentException("Точка пустая или null")
+        End If
+        If firstPoint.Coordinate.X = secondPoint.Coordinate.X AndAlso firstPoint.Coordinate.Y = secondPoint.Coordinate.Y Then
+            Return 0
+        End If
+        Dim angle As Double = Math.Atan2(secondPoint.Y - firstPoint.Y, secondPoint.X - firstPoint.X)
+        Return NormalizeAngle(angle)
+    End Function
     'нормализация угла в диапазон [0, 2*Pi)
     Public Shared Function NormalizeAngle(angle As Double) As Double
         Dim twoPi As Double = Math.PI * 2

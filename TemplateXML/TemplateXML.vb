@@ -1,4 +1,4 @@
-﻿Imports System.Xml
+Imports System.Xml
 Imports System.Collections.Generic
 Imports System.IO
 Imports System.Xml.Linq
@@ -458,6 +458,164 @@ Public Class TemplateXML
         End Try
     End Function
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    'функция читает свойства первого вхождения объекта из файла xml (Имя категории, Описание объекта, результат - массив с Характеристиками и имя таблицы, в которой найден элемент)
+    Public Shared Function FuncReadPropertiesFirstObjectToXML(ByVal putchFileXml As String, ByVal category As String, ByVal deskObject As String, ByRef dataObjectProperties As String(,), ByRef nameTable As String, ByRef typeGeometryObject As StructureElement.typeGeometryObject) As Boolean
+        FuncReadPropertiesFirstObjectToXML = False
+
+        Try
+            ' Проверка параметров
+            If String.IsNullOrWhiteSpace(putchFileXml) OrElse Not IO.File.Exists(putchFileXml) Then
+                dataObjectProperties = New String(,) {}
+                nameTable = ""
+                typeGeometryObject = StructureElement.typeGeometryObject.none
+                Return False
+            End If
+
+            If String.IsNullOrWhiteSpace(category) OrElse String.IsNullOrWhiteSpace(deskObject) Then
+                dataObjectProperties = New String(,) {}
+                nameTable = ""
+                typeGeometryObject = StructureElement.typeGeometryObject.none
+                Return False
+            End If
+
+            Dim boolCategory As Boolean = False
+            'имя таблицы, внутри которой находимся в данный момент
+            Dim currentTableName As String = ""
+            Dim currenttypeGeometryObject As StructureElement.typeGeometryObject = StructureElement.typeGeometryObject.none
+            Using reader As XmlReader = XmlReader.Create(putchFileXml, New XmlReaderSettings() With {
+            .DtdProcessing = DtdProcessing.Ignore,
+            .ValidationType = ValidationType.None,
+            .IgnoreWhitespace = True
+        })
+
+                While reader.Read()
+                    Select Case reader.NodeType
+                        Case XmlNodeType.Element
+                            Dim NameBlock As String = reader.Name
+
+                            ' Обработка элемента Category
+                            If NameBlock = "Category" Then
+                                boolCategory = False
+                                currentTableName = ""
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "CategoryName" AndAlso reader.Value = category Then
+                                            boolCategory = True
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента Table - запоминаем имя таблицы
+                            If boolCategory AndAlso NameBlock = "Table" Then
+                                currentTableName = ""
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "TableName" Then
+                                            currentTableName = reader.Value
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента TypeObject - запоминаем тип геометрии
+                            If boolCategory AndAlso NameBlock = "TypeObject" Then
+                                currenttypeGeometryObject = StructureElement.typeGeometryObject.none
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "Type" Then
+                                            Dim typeFind As StructureElement.typeGeometryObject? = StructureElement.GetEnumByDescription(Of StructureElement.typeGeometryObject)(reader.Value)
+                                            If typeFind.HasValue Then
+                                                currenttypeGeometryObject = typeFind.Value
+                                            End If
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента Rows (ищем первое вхождение в категории, тип объекта не проверяется)
+                            If boolCategory AndAlso NameBlock = "Rows" Then
+                                If reader.HasAttributes Then
+                                    ' Временный список для сбора свойств
+                                    Dim propertiesList As New List(Of KeyValuePair(Of String, String))()
+                                    Dim currentDescription As String = ""
+
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        Dim attrName As String = reader.Name
+                                        Dim attrValue As String = reader.Value
+
+                                        propertiesList.Add(New KeyValuePair(Of String, String)(attrName, attrValue))
+
+                                        ' Запоминаем Description для проверки
+                                        If attrName = "Description" Then
+                                            currentDescription = attrValue
+                                        End If
+                                    Next
+
+                                    reader.MoveToElement()
+
+                                    ' Проверяем, что это нужная строка по Description
+                                    If currentDescription = deskObject Then
+                                        ' Создаем двумерный массив [0 - имя свойства, 1 - значение]
+                                        ReDim dataObjectProperties(1, propertiesList.Count - 1)
+
+                                        For j As Integer = 0 To propertiesList.Count - 1
+                                            dataObjectProperties(0, j) = propertiesList(j).Key
+                                            dataObjectProperties(1, j) = propertiesList(j).Value
+                                        Next
+
+                                        'возвращаем имя таблицы, в которой найден элемент
+                                        nameTable = currentTableName
+                                        'возвращаем тип геометрии найденного объекта
+                                        typeGeometryObject = currenttypeGeometryObject
+                                        FuncReadPropertiesFirstObjectToXML = True
+                                        Return True
+                                    End If
+                                End If
+                            End If
+
+                        Case XmlNodeType.EndElement
+                            Dim NameBlock As String = reader.Name
+
+                            ' Сбрасываем флаги при выходе из элементов
+                            If NameBlock = "TypeObject" Then
+                                currenttypeGeometryObject = StructureElement.typeGeometryObject.none
+                            End If
+                            If NameBlock = "Table" Then
+                                currentTableName = ""
+                            End If
+                            If NameBlock = "Category" Then
+                                boolCategory = False
+                                currentTableName = ""
+                            End If
+                    End Select
+                End While
+            End Using
+
+            dataObjectProperties = New String(,) {}
+            nameTable = ""
+            typeGeometryObject = StructureElement.typeGeometryObject.none
+            Return False
+
+        Catch ex As Exception
+            Console.WriteLine($"Ошибка: {ex.Message}")
+            dataObjectProperties = New String(,) {}
+            nameTable = ""
+            typeGeometryObject = StructureElement.typeGeometryObject.none
+            Return False
+        End Try
+    End Function
+    '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     'функция получает информацию о слое из шаблона
     Public Shared Function FuncReadLayerPropertiesInfoToXML(ByVal putchFileXml As String, ByVal nameLayer As String, ByRef arrayProperties As String(,)) As Boolean
@@ -780,9 +938,6 @@ Public Class TemplateXML
 
         Return result
     End Function
-
-
-
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     'функция читает информацию о таблице PS из xml
     Public Shared Function FuncReadTablePSToXML(ByVal putchFileXml As String, ByVal TableName As String, ByRef arrayProperties As String(,)) As Boolean
@@ -955,9 +1110,6 @@ Public Class TemplateXML
             Return False
         End Try
     End Function
-
-
-
 
     Public Shared Function readFieldDataToXML(putchFileXML As String, nameField As String, ByRef arrayValue As String()) As Boolean
         Try

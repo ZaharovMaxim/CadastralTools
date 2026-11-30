@@ -255,7 +255,7 @@ Public Class CadastralPoint
         Return result
     End Function
 
-    Public Shared Function createDataPoint(ByVal nameCategory As String, ByVal nameTable As String, ByVal deskPoint As String, ByVal idStructures As String, ByVal number As Integer, ByVal prefNumber As String, ByVal delta As Double, ByVal fastPoint As String, ByVal metod As String, ByVal handle As String) As StructureElement
+    Public Shared Function createDataPoint(ByVal nameCategory As String, ByVal nameTable As String, ByVal deskPoint As String, ByVal tablePS As String, ByVal idStructures As String, ByVal propertiesPoint As Dictionary(Of String, String), ByVal handle As String) As StructureElement
         Dim result As StructureElement = New StructureElement
         result.Label = nameCategory
         If nameCategory Like "Проект планировки и межевания территории" Then
@@ -274,20 +274,17 @@ Public Class CadastralPoint
         result.TypeGeometry = typeGeometryObject.block
         result.NameTypeObject = nameObject.ProjectPoint
         result.TableObject = nameTable
-        result.Description = StructureElement.GetDescriptionFromEnumValue(result.NameTypeObject)
-        result.TablePS = "CADASTRAL_POINT"
+        result.Description = deskPoint
+        result.TablePS = tablePS
         result.IdStructure = idStructures
         result.IdElement = Guid.NewGuid.ToString
         result.IdObject = handle
-        Dim dictPoint As Dictionary(Of String, String) = New Dictionary(Of String, String)
-        dictPoint.Add("LABEL", result.Description)
-        dictPoint.Add("Number", number)
-        dictPoint.Add("PrefNumber", prefNumber)
-        dictPoint.Add("Delta", delta)
-        dictPoint.Add("FastDesk", fastPoint)
-        dictPoint.Add("MethodCoordinates", metod)
-        dictPoint.Add("IDRNG", idStructures)
-        Dim keyParamObject As String = JsonValidator.convertDictionaryToJson(dictPoint)
+        Dim keyParamObject As String = ""
+        If IsNothing(propertiesPoint) = False Then
+            If propertiesPoint.Count > 0 Then
+                keyParamObject = JsonValidator.convertDictionaryToJson(propertiesPoint)
+            End If
+        End If
         result.KeyParameter = keyParamObject
         Return result
     End Function
