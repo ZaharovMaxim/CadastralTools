@@ -5,6 +5,7 @@ Imports NetTopologySuite.Algorithm
 Imports NetTopologySuite.Geometries
 Imports NetTopologySuite.Geometries.Prepared
 Imports NetTopologySuite.LinearReferencing
+Imports NetTopologySuite.Mathematics
 Imports NetTopologySuite.Operation.Buffer
 Imports NetTopologySuite.Operation.Distance
 Imports NetTopologySuite.Operation.Linemerge

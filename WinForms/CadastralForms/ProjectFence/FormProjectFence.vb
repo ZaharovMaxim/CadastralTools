@@ -13,7 +13,8 @@
     Public tichnessPillar As Double = 0.004
 
     Public namePanel As String = ""
-    Public widthPanel As Double = 2.5
+    Public widthPanel As Double = 2.4
+    Public panelEdgeClearance As Double = 0.02
     Public diameterPr As Double = 0.004
     Public sizeBox As Double = 0.2
     Public offsetUpPillar As Double = 0.05
@@ -69,6 +70,7 @@
 
         namePanel = CBox_typePanel.Text
         widthPanel = NUpDown_widthPanel.Value
+        panelEdgeClearance = NUpDown_panelEdgeClearance.Value
         diameterPr = NUpDown_diametrPr.Value / 1000
         offsetUpPillar = NUpDown_offsetUpPillar.Value
         sizeBox = NUpDown_sizeBox.Value / 1000
@@ -84,6 +86,10 @@
     End Sub
 
     Private Sub Label16_Click(sender As Object, e As EventArgs) Handles Label16.Click
+
+    End Sub
+
+    Private Sub NUpDown_heightPillar_ValueChanged(sender As Object, e As EventArgs) Handles NUpDown_heightPillar.ValueChanged
 
     End Sub
 End Class

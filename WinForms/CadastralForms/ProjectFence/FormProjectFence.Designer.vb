@@ -49,6 +49,8 @@ Partial Class FormProjectFence
         Me.NUpDown_widthPanel = New System.Windows.Forms.NumericUpDown()
         Me.Label16 = New System.Windows.Forms.Label()
         Me.NUpDown_offsetUpPillar = New System.Windows.Forms.NumericUpDown()
+        Me.NUpDown_panelEdgeClearance = New System.Windows.Forms.NumericUpDown()
+        Me.LabelEdgeClearance = New System.Windows.Forms.Label()
         Me.Label15 = New System.Windows.Forms.Label()
         Me.NUpDown_sizeBox = New System.Windows.Forms.NumericUpDown()
         Me.Label14 = New System.Windows.Forms.Label()
@@ -311,6 +313,17 @@ Partial Class FormProjectFence
         'GroupBox3
         '
         Me.GroupBox3.Controls.Add(Me.Label17)
+        Me.GroupBox3.Controls.Add(Me.LabelEdgeClearance)
+        Me.GroupBox3.Controls.Add(Me.NUpDown_panelEdgeClearance)
+        Me.LabelEdgeClearance.AutoSize = True
+        Me.LabelEdgeClearance.Location = New System.Drawing.Point(98, 151)
+        Me.LabelEdgeClearance.Text = "Отступ панели от грани стойки, м"
+        Me.NUpDown_panelEdgeClearance.Name = "NUpDown_panelEdgeClearance"
+        Me.NUpDown_panelEdgeClearance.Location = New System.Drawing.Point(8, 149)
+        Me.NUpDown_panelEdgeClearance.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_panelEdgeClearance.DecimalPlaces = 3
+        Me.NUpDown_panelEdgeClearance.Increment = 0.001D
+        Me.NUpDown_panelEdgeClearance.Value = 0.02D
         Me.GroupBox3.Controls.Add(Me.NUpDown_widthPanel)
         Me.GroupBox3.Controls.Add(Me.Label16)
         Me.GroupBox3.Controls.Add(Me.NUpDown_offsetUpPillar)
@@ -322,7 +335,7 @@ Partial Class FormProjectFence
         Me.GroupBox3.Controls.Add(Me.CBox_typePanel)
         Me.GroupBox3.Location = New System.Drawing.Point(12, 349)
         Me.GroupBox3.Name = "GroupBox3"
-        Me.GroupBox3.Size = New System.Drawing.Size(352, 150)
+        Me.GroupBox3.Size = New System.Drawing.Size(352, 176)
         Me.GroupBox3.TabIndex = 15
         Me.GroupBox3.TabStop = False
         Me.GroupBox3.Text = "Сетка"
@@ -334,7 +347,7 @@ Partial Class FormProjectFence
         Me.Label17.Name = "Label17"
         Me.Label17.Size = New System.Drawing.Size(107, 13)
         Me.Label17.TabIndex = 19
-        Me.Label17.Text = "Ширина панели, мм"
+        Me.Label17.Text = "Стандартная ширина панели, м"
         '
         'NUpDown_widthPanel
         '
@@ -432,7 +445,7 @@ Partial Class FormProjectFence
         Me.GroupBox4.Controls.Add(Me.Label6)
         Me.GroupBox4.Controls.Add(Me.CBox_egSurface)
         Me.GroupBox4.Controls.Add(Me.CBox_ProjectSurface)
-        Me.GroupBox4.Location = New System.Drawing.Point(13, 505)
+        Me.GroupBox4.Location = New System.Drawing.Point(13, 531)
         Me.GroupBox4.Name = "GroupBox4"
         Me.GroupBox4.Size = New System.Drawing.Size(351, 84)
         Me.GroupBox4.TabIndex = 16
@@ -475,7 +488,7 @@ Partial Class FormProjectFence
         '
         'btn_Cancel
         '
-        Me.btn_Cancel.Location = New System.Drawing.Point(13, 595)
+        Me.btn_Cancel.Location = New System.Drawing.Point(13, 621)
         Me.btn_Cancel.Name = "btn_Cancel"
         Me.btn_Cancel.Size = New System.Drawing.Size(125, 30)
         Me.btn_Cancel.TabIndex = 17
@@ -485,7 +498,7 @@ Partial Class FormProjectFence
         '
         'Btn_OK
         '
-        Me.Btn_OK.Location = New System.Drawing.Point(239, 595)
+        Me.Btn_OK.Location = New System.Drawing.Point(239, 621)
         Me.Btn_OK.Name = "Btn_OK"
         Me.Btn_OK.Size = New System.Drawing.Size(125, 30)
         Me.Btn_OK.TabIndex = 18
@@ -497,7 +510,7 @@ Partial Class FormProjectFence
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(376, 632)
+        Me.ClientSize = New System.Drawing.Size(376, 658)
         Me.Controls.Add(Me.Btn_OK)
         Me.Controls.Add(Me.btn_Cancel)
         Me.Controls.Add(Me.GroupBox4)
@@ -565,6 +578,8 @@ Partial Class FormProjectFence
     Friend WithEvents Btn_OK As Windows.Forms.Button
     Friend WithEvents Label16 As Windows.Forms.Label
     Friend WithEvents NUpDown_offsetUpPillar As Windows.Forms.NumericUpDown
+    Friend WithEvents NUpDown_panelEdgeClearance As Windows.Forms.NumericUpDown
+    Friend WithEvents LabelEdgeClearance As Windows.Forms.Label
     Friend WithEvents Label15 As Windows.Forms.Label
     Friend WithEvents NUpDown_sizeBox As Windows.Forms.NumericUpDown
     Friend WithEvents Label17 As Windows.Forms.Label

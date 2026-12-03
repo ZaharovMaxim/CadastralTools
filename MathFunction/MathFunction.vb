@@ -197,7 +197,6 @@ Public Class MathFunction
         Catch ex As Exception
         End Try
     End Function
-
     '===================================================================================================
     'функция ищет значение в одномерном массиве
     Public Shared Function getValueToArray(ByVal ArrayData As String(), ByVal value As String) As Integer
@@ -220,7 +219,6 @@ Public Class MathFunction
         Catch ex As Exception
         End Try
     End Function
-
     '===================================================================================================
     'записывает значение в двумерный массив
     Public Shared Function setValueToArray2d(ByVal ArrayData As String(,), ByVal nameField As String, ByVal value As String, Optional indexField As Integer = 0, Optional indexVal As Integer = 1) As Boolean
@@ -294,6 +292,58 @@ Public Class MathFunction
         ' Округление до 1 мм = 0.001 м
         Return Math.Round(dist, 3, MidpointRounding.AwayFromZero)
     End Function
+
+    ' Положительное смещение удлиняет отрезок, отрицательное укорачивает.
+    Public Shared Function extendLine(ByRef startPoint As Point, ByRef endPoint As Point,
+                                      ByVal startLenght As Double, ByVal endLenght As Double,
+                                      Optional round As Integer = 3) As Boolean
+        If startPoint Is Nothing OrElse endPoint Is Nothing Then Return False
+        If startPoint.IsEmpty OrElse endPoint.IsEmpty OrElse round < 0 OrElse round > 15 Then Return False
+
+        Dim segment As New LineSegment(startPoint.Coordinate, endPoint.Coordinate)
+        Dim length As Double = segment.Length
+        If Not (length > 0) OrElse Double.IsInfinity(length) Then Return False
+
+        Dim startFraction As Double = -startLenght / length
+        Dim endFraction As Double = 1 + endLenght / length
+        If Not (startFraction < endFraction) Then Return False
+
+        Dim newStart As Point = startPoint
+        Dim newEnd As Point = endPoint
+        If startLenght <> 0 Then newStart = CreateExtendedPoint(startPoint, segment, startFraction, round)
+        If endLenght <> 0 Then newEnd = CreateExtendedPoint(endPoint, segment, endFraction, round)
+        If Not newStart.Coordinate.IsValid OrElse Not newEnd.Coordinate.IsValid Then Return False
+
+        ' Округление может совместить концы или поменять их порядок.
+        Dim directionX As Double = (segment.P1.X - segment.P0.X) / length
+        Dim directionY As Double = (segment.P1.Y - segment.P0.Y) / length
+        Dim projectedLength As Double = (newEnd.X - newStart.X) * directionX +
+                                        (newEnd.Y - newStart.Y) * directionY
+        If Not (projectedLength > 0) Then Return False
+
+        startPoint = newStart
+        endPoint = newEnd
+        Return True
+    End Function
+
+    Private Shared Function CreateExtendedPoint(point As Point, segment As LineSegment,
+                                                fraction As Double, digits As Integer) As Point
+        Dim position As Coordinate = segment.PointAlong(fraction)
+        Dim coordinates As CoordinateSequence = point.CoordinateSequence.Copy()
+        coordinates.SetX(0, Math.Round(position.X, digits))
+        coordinates.SetY(0, Math.Round(position.Y, digits))
+
+        Dim startZ As Double = segment.P0.Z
+        Dim endZ As Double = segment.P1.Z
+        If coordinates.HasZ AndAlso Not (Double.IsNaN(startZ) OrElse Double.IsNaN(endZ) OrElse
+                                        Double.IsInfinity(startZ) OrElse Double.IsInfinity(endZ)) Then
+            coordinates.SetZ(0, Math.Round(startZ + fraction * (endZ - startZ), digits))
+        End If
+
+        Dim result As Point = point.Factory.CreatePoint(coordinates)
+        result.UserData = point.UserData
+        Return result
+    End Function
     '========================================================================================================
     'вычисление координаты точки на отрезке
     Public Shared Function GetPointAtDistance(startPoint As Point, endPoint As Point, distance As Double, Optional ByRef z As Double = 0) As Point
@@ -340,8 +390,6 @@ Public Class MathFunction
 
         Return startPoint.Factory.CreatePoint(New Coordinate(newX, newY))
     End Function
-
-
     '===================================================================================================
     'функция ищет координаты середины отрезка
     Public Shared Function FuncFindCenterLine(ByVal startPoint As Point, ByVal endPoint As Point) As Point
@@ -383,7 +431,6 @@ Public Class MathFunction
         Catch ex As Exception
         End Try
     End Function
-
     '====================================================================================================
     'функция ищет полярные координаты по углу и расстоянию
     Public Shared Function FuncReturnPolarCoordinates2(ByVal startPoint As Point, ByVal a As Double, ByVal l As Double, Optional round As Integer = 3) As Point
