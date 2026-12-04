@@ -39,7 +39,40 @@ Public Class TemplateXML
         End Try
         Return result
     End Function
-
+    '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    'Функция получает все файлы стандарта в формате xml
+    Public Shared Function getTemplatesDWG(Optional ByVal directoryProgram As String = "") As Dictionary(Of String, String)
+        Dim result As New Dictionary(Of String, String)()
+        ' 1. Определяем рабочую директорию, если она не задана
+        If String.IsNullOrEmpty(directoryProgram) OrElse Not Directory.Exists(directoryProgram) Then
+            Dim myPath As System.Reflection.Assembly = System.Reflection.Assembly.GetExecutingAssembly()
+            Dim PathFile As String = myPath.Location
+            ' Используем Path.GetDirectoryName вместо GetParent
+            Dim parentPath As String = IO.Path.GetDirectoryName(PathFile)
+            ' Поднимаемся на один уровень выше
+            directoryProgram = IO.Directory.GetParent(parentPath).FullName
+        End If
+        ' 2. Формируем путь к папке с шаблонами
+        Dim templatePath As String = IO.Path.Combine(directoryProgram, "FileResources", "Sample")
+        ' 3. Проверяем существование папки
+        If Not Directory.Exists(templatePath) Then
+            Return result
+        End If
+        ' 4. Получаем все XML файлы и добавляем их в словарь
+        Try
+            Dim xmlFiles As String() = Directory.GetFiles(templatePath, "*.dwg")
+            For Each fullPath As String In xmlFiles
+                Dim fileName As String = IO.Path.GetFileName(fullPath)
+                If Not result.ContainsKey(fileName) Then
+                    result.Add(fileName, fullPath)
+                End If
+            Next
+        Catch ex As Exception
+            ' Логируем ошибку, если необходимо
+            ' Можно добавить обработку ошибок, но в данном случае просто возвращаем результат
+        End Try
+        Return result
+    End Function
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     'Функция получает "FieldData.xml" (короткое имя файла с расширением)
     Public Shared Function readSemanticData(ByVal fileName As String, Optional directoryProgram As String = "") As String
@@ -198,7 +231,7 @@ Public Class TemplateXML
                 Return False
             End If
 
-            If String.IsNullOrWhiteSpace(category) OrElse String.IsNullOrWhiteSpace(table) OrElse String.IsNullOrWhiteSpace(typeGeometryObject) Then
+            If String.IsNullOrWhiteSpace(category) OrElse String.IsNullOrWhiteSpace(table) Then
                 arrayObject = New String() {}
                 Return False
             End If
@@ -313,7 +346,132 @@ Public Class TemplateXML
             FuncReadObjectToXML = False
         End Try
     End Function
+    '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    'функция читает имена из выбранной таблицы
+    Public Shared Function FuncReadNameObjectToXML(ByVal putchFileXml As String, ByVal category As String, ByVal table As String, ByVal typeGeometryObject As StructureElement.typeGeometryObject, ByRef arrayObject As String()) As Boolean
+        FuncReadNameObjectToXML = False
 
+        Try
+            ' Проверка параметров
+            If String.IsNullOrWhiteSpace(putchFileXml) OrElse Not IO.File.Exists(putchFileXml) Then
+                arrayObject = New String() {}
+                Return False
+            End If
+
+            If String.IsNullOrWhiteSpace(category) OrElse String.IsNullOrWhiteSpace(table) Then
+                arrayObject = New String() {}
+                Return False
+            End If
+
+            Dim objectsList As New List(Of String)()
+            Dim boolCategory As Boolean = False
+            Dim boolTable As Boolean = False
+            Dim boolTypeFound As Boolean = False ' Флаг что нашли нужный TypeObject
+            Dim typeObject As String = StructureElement.GetDescriptionFromEnumValue(typeGeometryObject)
+            Using reader As XmlReader = XmlReader.Create(putchFileXml, New XmlReaderSettings() With {
+            .DtdProcessing = DtdProcessing.Ignore,
+            .ValidationType = ValidationType.None,
+            .IgnoreWhitespace = True
+        })
+
+                While reader.Read()
+                    Select Case reader.NodeType
+                        Case XmlNodeType.Element
+                            Dim NameBlock As String = reader.Name
+
+                            ' Обработка элемента Category
+                            If NameBlock = "Category" Then
+                                boolCategory = False
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "CategoryName" AndAlso reader.Value = category Then
+                                            boolCategory = True
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента Table (только если категория найдена)
+                            If boolCategory AndAlso NameBlock = "Table" Then
+                                boolTable = False
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "TableName" AndAlso reader.Value = table Then
+                                            boolTable = True
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента TypeObject (только если категория и таблица найдены)
+                            If boolCategory AndAlso boolTable AndAlso NameBlock = "TypeObject" Then
+                                boolTypeFound = False
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "Type" AndAlso reader.Value = typeObject Then
+                                            boolTypeFound = True ' Запоминаем что нашли нужный TypeObject
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                            ' Обработка элемента Rows (читаем только если нашли нужный TypeObject)
+                            If boolCategory AndAlso boolTable AndAlso boolTypeFound AndAlso NameBlock = "Rows" Then
+                                If reader.HasAttributes Then
+                                    For i As Integer = 0 To reader.AttributeCount - 1
+                                        reader.MoveToAttribute(i)
+                                        If reader.Name = "Name" Then
+                                            Dim valName As String = reader.Value
+                                            If Not IsNothing(valName) AndAlso valName.Trim().Length > 0 Then
+                                                objectsList.Add(valName.Trim())
+                                            End If
+                                            Exit For
+                                        End If
+                                    Next
+                                    reader.MoveToElement()
+                                End If
+                            End If
+
+                        Case XmlNodeType.EndElement
+                            Dim NameBlock As String = reader.Name
+                            ' Сбрасываем флаги при выходе из элементов
+                            If NameBlock = "TypeObject" Then
+                                boolTypeFound = False ' Сбрасываем флаг TypeObject при его закрытии
+                            End If
+                            If NameBlock = "Table" Then
+                                boolTable = False
+                            End If
+                            If NameBlock = "Category" Then
+                                boolCategory = False
+                            End If
+                    End Select
+                End While
+            End Using
+
+            ' Сохраняем результат
+            If objectsList.Count > 0 Then
+                arrayObject = objectsList.ToArray()
+                FuncReadNameObjectToXML = True
+            Else
+                arrayObject = New String() {}
+                FuncReadNameObjectToXML = False
+            End If
+
+        Catch ex As Exception
+            Console.WriteLine($"Ошибка: {ex.Message}")
+            arrayObject = New String() {}
+            FuncReadNameObjectToXML = False
+        End Try
+    End Function
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     'функция читает свойства объекта из файла xml (Имя категории, Имя таблицы, Тип объекта, Описание объекта, результат - массив с Характеристиками)
     Public Shared Function FuncReadPropertiesObjectToXML(ByVal putchFileXml As String, ByVal category As String, ByVal table As String, ByVal typeGeometryObject As StructureElement.typeGeometryObject, ByVal deskObject As String, ByRef dataObjectProperties As String(,)) As Boolean

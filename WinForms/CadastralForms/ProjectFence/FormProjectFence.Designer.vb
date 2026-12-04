@@ -43,14 +43,12 @@ Partial Class FormProjectFence
         Me.Label11 = New System.Windows.Forms.Label()
         Me.NUpDown_diameterPillar = New System.Windows.Forms.NumericUpDown()
         Me.Label12 = New System.Windows.Forms.Label()
-        Me.NUpDown_heightPillar = New System.Windows.Forms.NumericUpDown()
+        Me.NUpDown_depthPillar = New System.Windows.Forms.NumericUpDown()
         Me.GroupBox3 = New System.Windows.Forms.GroupBox()
-        Me.Label17 = New System.Windows.Forms.Label()
-        Me.NUpDown_widthPanel = New System.Windows.Forms.NumericUpDown()
+        Me.LabelEdgeClearance = New System.Windows.Forms.Label()
+        Me.NUpDown_panelEdgeClearance = New System.Windows.Forms.NumericUpDown()
         Me.Label16 = New System.Windows.Forms.Label()
         Me.NUpDown_offsetUpPillar = New System.Windows.Forms.NumericUpDown()
-        Me.NUpDown_panelEdgeClearance = New System.Windows.Forms.NumericUpDown()
-        Me.LabelEdgeClearance = New System.Windows.Forms.Label()
         Me.Label15 = New System.Windows.Forms.Label()
         Me.NUpDown_sizeBox = New System.Windows.Forms.NumericUpDown()
         Me.Label14 = New System.Windows.Forms.Label()
@@ -64,6 +62,20 @@ Partial Class FormProjectFence
         Me.CBox_ProjectSurface = New System.Windows.Forms.ComboBox()
         Me.btn_Cancel = New System.Windows.Forms.Button()
         Me.Btn_OK = New System.Windows.Forms.Button()
+        Me.Label18 = New System.Windows.Forms.Label()
+        Me.NUpDown_widthFund = New System.Windows.Forms.NumericUpDown()
+        Me.Label19 = New System.Windows.Forms.Label()
+        Me.NUpDown_deltaSizePreparation = New System.Windows.Forms.NumericUpDown()
+        Me.RButton_Homut = New System.Windows.Forms.RadioButton()
+        Me.RButton_Skoba = New System.Windows.Forms.RadioButton()
+        Me.CBox_nameZagl = New System.Windows.Forms.ComboBox()
+        Me.Label17 = New System.Windows.Forms.Label()
+        Me.CBox_KrlastPillar = New System.Windows.Forms.ComboBox()
+        Me.Label20 = New System.Windows.Forms.Label()
+        Me.CBox_KrMiddlePillar = New System.Windows.Forms.ComboBox()
+        Me.Label21 = New System.Windows.Forms.Label()
+        Me.Label22 = New System.Windows.Forms.Label()
+        Me.CBox_templateXML = New System.Windows.Forms.ComboBox()
         Me.GroupBox1.SuspendLayout()
         CType(Me.NUpDown_heightPg, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_depthFund, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -72,17 +84,23 @@ Partial Class FormProjectFence
         Me.GroupBox2.SuspendLayout()
         CType(Me.NUpDown_widthPillar, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_diameterPillar, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.NUpDown_heightPillar, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.NUpDown_depthPillar, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox3.SuspendLayout()
-        CType(Me.NUpDown_widthPanel, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.NUpDown_panelEdgeClearance, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_offsetUpPillar, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_sizeBox, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_diametrPr, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox4.SuspendLayout()
+        CType(Me.NUpDown_widthFund, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.NUpDown_deltaSizePreparation, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'GroupBox1
         '
+        Me.GroupBox1.Controls.Add(Me.Label19)
+        Me.GroupBox1.Controls.Add(Me.NUpDown_deltaSizePreparation)
+        Me.GroupBox1.Controls.Add(Me.Label18)
+        Me.GroupBox1.Controls.Add(Me.NUpDown_widthFund)
         Me.GroupBox1.Controls.Add(Me.Label5)
         Me.GroupBox1.Controls.Add(Me.CBox_materialPg)
         Me.GroupBox1.Controls.Add(Me.Label4)
@@ -103,24 +121,24 @@ Partial Class FormProjectFence
         'Label5
         '
         Me.Label5.AutoSize = True
-        Me.Label5.Location = New System.Drawing.Point(191, 131)
+        Me.Label5.Location = New System.Drawing.Point(270, 131)
         Me.Label5.Name = "Label5"
-        Me.Label5.Size = New System.Drawing.Size(120, 13)
+        Me.Label5.Size = New System.Drawing.Size(76, 13)
         Me.Label5.TabIndex = 9
-        Me.Label5.Text = "Материал заполнения"
+        Me.Label5.Text = "Марка щебня"
         '
         'CBox_materialPg
         '
         Me.CBox_materialPg.FormattingEnabled = True
         Me.CBox_materialPg.Location = New System.Drawing.Point(10, 128)
         Me.CBox_materialPg.Name = "CBox_materialPg"
-        Me.CBox_materialPg.Size = New System.Drawing.Size(175, 21)
+        Me.CBox_materialPg.Size = New System.Drawing.Size(252, 21)
         Me.CBox_materialPg.TabIndex = 8
         '
         'Label4
         '
         Me.Label4.AutoSize = True
-        Me.Label4.Location = New System.Drawing.Point(106, 104)
+        Me.Label4.Location = New System.Drawing.Point(76, 104)
         Me.Label4.Name = "Label4"
         Me.Label4.Size = New System.Drawing.Size(128, 13)
         Me.Label4.TabIndex = 7
@@ -133,35 +151,35 @@ Partial Class FormProjectFence
         Me.NUpDown_heightPg.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_heightPg.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_heightPg.Name = "NUpDown_heightPg"
-        Me.NUpDown_heightPg.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_heightPg.Size = New System.Drawing.Size(60, 20)
         Me.NUpDown_heightPg.TabIndex = 6
         Me.NUpDown_heightPg.Value = New Decimal(New Integer() {1, 0, 0, 65536})
         '
         'Label3
         '
         Me.Label3.AutoSize = True
-        Me.Label3.Location = New System.Drawing.Point(191, 78)
+        Me.Label3.Location = New System.Drawing.Point(268, 78)
         Me.Label3.Name = "Label3"
-        Me.Label3.Size = New System.Drawing.Size(120, 13)
+        Me.Label3.Size = New System.Drawing.Size(78, 13)
         Me.Label3.TabIndex = 5
-        Me.Label3.Text = "Материал заполнения"
+        Me.Label3.Text = "Марка бетона"
         '
         'CBox_materiaFund
         '
         Me.CBox_materiaFund.FormattingEnabled = True
         Me.CBox_materiaFund.Location = New System.Drawing.Point(10, 75)
         Me.CBox_materiaFund.Name = "CBox_materiaFund"
-        Me.CBox_materiaFund.Size = New System.Drawing.Size(175, 21)
+        Me.CBox_materiaFund.Size = New System.Drawing.Size(252, 21)
         Me.CBox_materiaFund.TabIndex = 4
         '
         'Label2
         '
         Me.Label2.AutoSize = True
-        Me.Label2.Location = New System.Drawing.Point(106, 50)
+        Me.Label2.Location = New System.Drawing.Point(76, 51)
         Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(117, 13)
+        Me.Label2.Size = New System.Drawing.Size(102, 13)
         Me.Label2.TabIndex = 3
-        Me.Label2.Text = "Глубина скважины, м"
+        Me.Label2.Text = "Полная глубина, м"
         '
         'NUpDown_depthFund
         '
@@ -170,18 +188,18 @@ Partial Class FormProjectFence
         Me.NUpDown_depthFund.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_depthFund.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_depthFund.Name = "NUpDown_depthFund"
-        Me.NUpDown_depthFund.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_depthFund.Size = New System.Drawing.Size(60, 20)
         Me.NUpDown_depthFund.TabIndex = 2
         Me.NUpDown_depthFund.Value = New Decimal(New Integer() {2, 0, 0, 0})
         '
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(106, 24)
+        Me.Label1.Location = New System.Drawing.Point(76, 25)
         Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(122, 13)
+        Me.Label1.Size = New System.Drawing.Size(102, 13)
         Me.Label1.TabIndex = 1
-        Me.Label1.Text = "Диаметр скважины, м"
+        Me.Label1.Text = "Диаметр/длина, м"
         '
         'NUpDown_diametrFund
         '
@@ -190,14 +208,14 @@ Partial Class FormProjectFence
         Me.NUpDown_diametrFund.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_diametrFund.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_diametrFund.Name = "NUpDown_diametrFund"
-        Me.NUpDown_diametrFund.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_diametrFund.Size = New System.Drawing.Size(60, 20)
         Me.NUpDown_diametrFund.TabIndex = 0
         Me.NUpDown_diametrFund.Value = New Decimal(New Integer() {2, 0, 0, 65536})
         '
         'Label7
         '
         Me.Label7.AutoSize = True
-        Me.Label7.Location = New System.Drawing.Point(106, 103)
+        Me.Label7.Location = New System.Drawing.Point(96, 72)
         Me.Label7.Name = "Label7"
         Me.Label7.Size = New System.Drawing.Size(113, 13)
         Me.Label7.TabIndex = 11
@@ -206,7 +224,7 @@ Partial Class FormProjectFence
         'NUpDown_tichnessPillar
         '
         Me.NUpDown_tichnessPillar.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.NUpDown_tichnessPillar.Location = New System.Drawing.Point(10, 101)
+        Me.NUpDown_tichnessPillar.Location = New System.Drawing.Point(10, 70)
         Me.NUpDown_tichnessPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_tichnessPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_tichnessPillar.Name = "NUpDown_tichnessPillar"
@@ -216,19 +234,21 @@ Partial Class FormProjectFence
         '
         'GroupBox2
         '
+        Me.GroupBox2.Controls.Add(Me.Label17)
+        Me.GroupBox2.Controls.Add(Me.CBox_nameZagl)
         Me.GroupBox2.Controls.Add(Me.Label8)
         Me.GroupBox2.Controls.Add(Me.CBox_materialPillar)
         Me.GroupBox2.Controls.Add(Me.Label9)
         Me.GroupBox2.Controls.Add(Me.NUpDown_widthPillar)
+        Me.GroupBox2.Controls.Add(Me.Label12)
         Me.GroupBox2.Controls.Add(Me.Label11)
         Me.GroupBox2.Controls.Add(Me.Label7)
+        Me.GroupBox2.Controls.Add(Me.NUpDown_depthPillar)
         Me.GroupBox2.Controls.Add(Me.NUpDown_diameterPillar)
-        Me.GroupBox2.Controls.Add(Me.Label12)
         Me.GroupBox2.Controls.Add(Me.NUpDown_tichnessPillar)
-        Me.GroupBox2.Controls.Add(Me.NUpDown_heightPillar)
         Me.GroupBox2.Location = New System.Drawing.Point(12, 180)
         Me.GroupBox2.Name = "GroupBox2"
-        Me.GroupBox2.Size = New System.Drawing.Size(352, 162)
+        Me.GroupBox2.Size = New System.Drawing.Size(352, 163)
         Me.GroupBox2.TabIndex = 14
         Me.GroupBox2.TabStop = False
         Me.GroupBox2.Text = "Стойки ограждения"
@@ -236,7 +256,7 @@ Partial Class FormProjectFence
         'Label8
         '
         Me.Label8.AutoSize = True
-        Me.Label8.Location = New System.Drawing.Point(191, 130)
+        Me.Label8.Location = New System.Drawing.Point(251, 130)
         Me.Label8.Name = "Label8"
         Me.Label8.Size = New System.Drawing.Size(95, 13)
         Me.Label8.TabIndex = 9
@@ -247,13 +267,13 @@ Partial Class FormProjectFence
         Me.CBox_materialPillar.FormattingEnabled = True
         Me.CBox_materialPillar.Location = New System.Drawing.Point(10, 127)
         Me.CBox_materialPillar.Name = "CBox_materialPillar"
-        Me.CBox_materialPillar.Size = New System.Drawing.Size(175, 21)
+        Me.CBox_materialPillar.Size = New System.Drawing.Size(235, 21)
         Me.CBox_materialPillar.TabIndex = 8
         '
         'Label9
         '
         Me.Label9.AutoSize = True
-        Me.Label9.Location = New System.Drawing.Point(106, 77)
+        Me.Label9.Location = New System.Drawing.Point(96, 46)
         Me.Label9.Name = "Label9"
         Me.Label9.Size = New System.Drawing.Size(60, 13)
         Me.Label9.TabIndex = 7
@@ -262,7 +282,7 @@ Partial Class FormProjectFence
         'NUpDown_widthPillar
         '
         Me.NUpDown_widthPillar.DecimalPlaces = 2
-        Me.NUpDown_widthPillar.Location = New System.Drawing.Point(10, 75)
+        Me.NUpDown_widthPillar.Location = New System.Drawing.Point(10, 44)
         Me.NUpDown_widthPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_widthPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_widthPillar.Name = "NUpDown_widthPillar"
@@ -273,7 +293,7 @@ Partial Class FormProjectFence
         'Label11
         '
         Me.Label11.AutoSize = True
-        Me.Label11.Location = New System.Drawing.Point(106, 50)
+        Me.Label11.Location = New System.Drawing.Point(96, 20)
         Me.Label11.Name = "Label11"
         Me.Label11.Size = New System.Drawing.Size(102, 13)
         Me.Label11.TabIndex = 3
@@ -282,7 +302,7 @@ Partial Class FormProjectFence
         'NUpDown_diameterPillar
         '
         Me.NUpDown_diameterPillar.DecimalPlaces = 2
-        Me.NUpDown_diameterPillar.Location = New System.Drawing.Point(10, 49)
+        Me.NUpDown_diameterPillar.Location = New System.Drawing.Point(10, 18)
         Me.NUpDown_diameterPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_diameterPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_diameterPillar.Name = "NUpDown_diameterPillar"
@@ -293,38 +313,33 @@ Partial Class FormProjectFence
         'Label12
         '
         Me.Label12.AutoSize = True
-        Me.Label12.Location = New System.Drawing.Point(106, 24)
+        Me.Label12.Location = New System.Drawing.Point(96, 98)
         Me.Label12.Name = "Label12"
-        Me.Label12.Size = New System.Drawing.Size(232, 13)
+        Me.Label12.Size = New System.Drawing.Size(86, 13)
         Me.Label12.TabIndex = 1
-        Me.Label12.Text = "Минимальная высота стойки над землей, м"
+        Me.Label12.Text = "Заглубление, м"
         '
-        'NUpDown_heightPillar
+        'NUpDown_depthPillar
         '
-        Me.NUpDown_heightPillar.DecimalPlaces = 2
-        Me.NUpDown_heightPillar.Location = New System.Drawing.Point(10, 23)
-        Me.NUpDown_heightPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
-        Me.NUpDown_heightPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
-        Me.NUpDown_heightPillar.Name = "NUpDown_heightPillar"
-        Me.NUpDown_heightPillar.Size = New System.Drawing.Size(80, 20)
-        Me.NUpDown_heightPillar.TabIndex = 0
-        Me.NUpDown_heightPillar.Value = New Decimal(New Integer() {25, 0, 0, 65536})
+        Me.NUpDown_depthPillar.DecimalPlaces = 2
+        Me.NUpDown_depthPillar.Location = New System.Drawing.Point(10, 96)
+        Me.NUpDown_depthPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
+        Me.NUpDown_depthPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
+        Me.NUpDown_depthPillar.Name = "NUpDown_depthPillar"
+        Me.NUpDown_depthPillar.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_depthPillar.TabIndex = 0
+        Me.NUpDown_depthPillar.Value = New Decimal(New Integer() {15, 0, 0, 65536})
         '
         'GroupBox3
         '
-        Me.GroupBox3.Controls.Add(Me.Label17)
+        Me.GroupBox3.Controls.Add(Me.Label21)
+        Me.GroupBox3.Controls.Add(Me.CBox_KrMiddlePillar)
+        Me.GroupBox3.Controls.Add(Me.Label20)
+        Me.GroupBox3.Controls.Add(Me.CBox_KrlastPillar)
+        Me.GroupBox3.Controls.Add(Me.RButton_Skoba)
+        Me.GroupBox3.Controls.Add(Me.RButton_Homut)
         Me.GroupBox3.Controls.Add(Me.LabelEdgeClearance)
         Me.GroupBox3.Controls.Add(Me.NUpDown_panelEdgeClearance)
-        Me.LabelEdgeClearance.AutoSize = True
-        Me.LabelEdgeClearance.Location = New System.Drawing.Point(98, 151)
-        Me.LabelEdgeClearance.Text = "Отступ панели от грани стойки, м"
-        Me.NUpDown_panelEdgeClearance.Name = "NUpDown_panelEdgeClearance"
-        Me.NUpDown_panelEdgeClearance.Location = New System.Drawing.Point(8, 149)
-        Me.NUpDown_panelEdgeClearance.Size = New System.Drawing.Size(80, 20)
-        Me.NUpDown_panelEdgeClearance.DecimalPlaces = 3
-        Me.NUpDown_panelEdgeClearance.Increment = 0.001D
-        Me.NUpDown_panelEdgeClearance.Value = 0.02D
-        Me.GroupBox3.Controls.Add(Me.NUpDown_widthPanel)
         Me.GroupBox3.Controls.Add(Me.Label16)
         Me.GroupBox3.Controls.Add(Me.NUpDown_offsetUpPillar)
         Me.GroupBox3.Controls.Add(Me.Label15)
@@ -335,36 +350,34 @@ Partial Class FormProjectFence
         Me.GroupBox3.Controls.Add(Me.CBox_typePanel)
         Me.GroupBox3.Location = New System.Drawing.Point(12, 349)
         Me.GroupBox3.Name = "GroupBox3"
-        Me.GroupBox3.Size = New System.Drawing.Size(352, 176)
+        Me.GroupBox3.Size = New System.Drawing.Size(352, 220)
         Me.GroupBox3.TabIndex = 15
         Me.GroupBox3.TabStop = False
         Me.GroupBox3.Text = "Сетка"
         '
-        'Label17
+        'LabelEdgeClearance
         '
-        Me.Label17.AutoSize = True
-        Me.Label17.Location = New System.Drawing.Point(96, 47)
-        Me.Label17.Name = "Label17"
-        Me.Label17.Size = New System.Drawing.Size(107, 13)
-        Me.Label17.TabIndex = 19
-        Me.Label17.Text = "Стандартная ширина панели, м"
+        Me.LabelEdgeClearance.AutoSize = True
+        Me.LabelEdgeClearance.Location = New System.Drawing.Point(99, 126)
+        Me.LabelEdgeClearance.Name = "LabelEdgeClearance"
+        Me.LabelEdgeClearance.Size = New System.Drawing.Size(179, 13)
+        Me.LabelEdgeClearance.TabIndex = 20
+        Me.LabelEdgeClearance.Text = "Отступ панели от грани стойки, м"
         '
-        'NUpDown_widthPanel
+        'NUpDown_panelEdgeClearance
         '
-        Me.NUpDown_widthPanel.DecimalPlaces = 3
-        Me.NUpDown_widthPanel.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.NUpDown_widthPanel.Location = New System.Drawing.Point(8, 45)
-        Me.NUpDown_widthPanel.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
-        Me.NUpDown_widthPanel.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
-        Me.NUpDown_widthPanel.Name = "NUpDown_widthPanel"
-        Me.NUpDown_widthPanel.Size = New System.Drawing.Size(80, 20)
-        Me.NUpDown_widthPanel.TabIndex = 18
-        Me.NUpDown_widthPanel.Value = New Decimal(New Integer() {24, 0, 0, 65536})
+        Me.NUpDown_panelEdgeClearance.DecimalPlaces = 3
+        Me.NUpDown_panelEdgeClearance.Increment = New Decimal(New Integer() {1, 0, 0, 196608})
+        Me.NUpDown_panelEdgeClearance.Location = New System.Drawing.Point(9, 124)
+        Me.NUpDown_panelEdgeClearance.Name = "NUpDown_panelEdgeClearance"
+        Me.NUpDown_panelEdgeClearance.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_panelEdgeClearance.TabIndex = 21
+        Me.NUpDown_panelEdgeClearance.Value = New Decimal(New Integer() {2, 0, 0, 131072})
         '
         'Label16
         '
         Me.Label16.AutoSize = True
-        Me.Label16.Location = New System.Drawing.Point(98, 125)
+        Me.Label16.Location = New System.Drawing.Point(99, 100)
         Me.Label16.Name = "Label16"
         Me.Label16.Size = New System.Drawing.Size(159, 13)
         Me.Label16.TabIndex = 17
@@ -374,7 +387,7 @@ Partial Class FormProjectFence
         '
         Me.NUpDown_offsetUpPillar.DecimalPlaces = 2
         Me.NUpDown_offsetUpPillar.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.NUpDown_offsetUpPillar.Location = New System.Drawing.Point(8, 123)
+        Me.NUpDown_offsetUpPillar.Location = New System.Drawing.Point(9, 98)
         Me.NUpDown_offsetUpPillar.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_offsetUpPillar.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_offsetUpPillar.Name = "NUpDown_offsetUpPillar"
@@ -385,7 +398,7 @@ Partial Class FormProjectFence
         'Label15
         '
         Me.Label15.AutoSize = True
-        Me.Label15.Location = New System.Drawing.Point(98, 99)
+        Me.Label15.Location = New System.Drawing.Point(99, 74)
         Me.Label15.Name = "Label15"
         Me.Label15.Size = New System.Drawing.Size(106, 13)
         Me.Label15.TabIndex = 15
@@ -394,7 +407,7 @@ Partial Class FormProjectFence
         'NUpDown_sizeBox
         '
         Me.NUpDown_sizeBox.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.NUpDown_sizeBox.Location = New System.Drawing.Point(8, 97)
+        Me.NUpDown_sizeBox.Location = New System.Drawing.Point(9, 72)
         Me.NUpDown_sizeBox.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_sizeBox.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_sizeBox.Name = "NUpDown_sizeBox"
@@ -405,7 +418,7 @@ Partial Class FormProjectFence
         'Label14
         '
         Me.Label14.AutoSize = True
-        Me.Label14.Location = New System.Drawing.Point(96, 73)
+        Me.Label14.Location = New System.Drawing.Point(97, 48)
         Me.Label14.Name = "Label14"
         Me.Label14.Size = New System.Drawing.Size(112, 13)
         Me.Label14.TabIndex = 13
@@ -414,7 +427,7 @@ Partial Class FormProjectFence
         'NUpDown_diametrPr
         '
         Me.NUpDown_diametrPr.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.NUpDown_diametrPr.Location = New System.Drawing.Point(8, 71)
+        Me.NUpDown_diametrPr.Location = New System.Drawing.Point(9, 46)
         Me.NUpDown_diametrPr.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
         Me.NUpDown_diametrPr.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
         Me.NUpDown_diametrPr.Name = "NUpDown_diametrPr"
@@ -425,7 +438,7 @@ Partial Class FormProjectFence
         'Label13
         '
         Me.Label13.AutoSize = True
-        Me.Label13.Location = New System.Drawing.Point(191, 21)
+        Me.Label13.Location = New System.Drawing.Point(278, 21)
         Me.Label13.Name = "Label13"
         Me.Label13.Size = New System.Drawing.Size(65, 13)
         Me.Label13.TabIndex = 1
@@ -436,18 +449,20 @@ Partial Class FormProjectFence
         Me.CBox_typePanel.FormattingEnabled = True
         Me.CBox_typePanel.Location = New System.Drawing.Point(8, 18)
         Me.CBox_typePanel.Name = "CBox_typePanel"
-        Me.CBox_typePanel.Size = New System.Drawing.Size(176, 21)
+        Me.CBox_typePanel.Size = New System.Drawing.Size(254, 21)
         Me.CBox_typePanel.TabIndex = 0
         '
         'GroupBox4
         '
+        Me.GroupBox4.Controls.Add(Me.Label22)
+        Me.GroupBox4.Controls.Add(Me.CBox_templateXML)
         Me.GroupBox4.Controls.Add(Me.Label10)
         Me.GroupBox4.Controls.Add(Me.Label6)
         Me.GroupBox4.Controls.Add(Me.CBox_egSurface)
         Me.GroupBox4.Controls.Add(Me.CBox_ProjectSurface)
-        Me.GroupBox4.Location = New System.Drawing.Point(13, 531)
+        Me.GroupBox4.Location = New System.Drawing.Point(12, 575)
         Me.GroupBox4.Name = "GroupBox4"
-        Me.GroupBox4.Size = New System.Drawing.Size(351, 84)
+        Me.GroupBox4.Size = New System.Drawing.Size(351, 105)
         Me.GroupBox4.TabIndex = 16
         Me.GroupBox4.TabStop = False
         Me.GroupBox4.Text = "Настройки"
@@ -488,7 +503,7 @@ Partial Class FormProjectFence
         '
         'btn_Cancel
         '
-        Me.btn_Cancel.Location = New System.Drawing.Point(13, 621)
+        Me.btn_Cancel.Location = New System.Drawing.Point(13, 686)
         Me.btn_Cancel.Name = "btn_Cancel"
         Me.btn_Cancel.Size = New System.Drawing.Size(125, 30)
         Me.btn_Cancel.TabIndex = 17
@@ -498,7 +513,7 @@ Partial Class FormProjectFence
         '
         'Btn_OK
         '
-        Me.Btn_OK.Location = New System.Drawing.Point(239, 621)
+        Me.Btn_OK.Location = New System.Drawing.Point(239, 686)
         Me.Btn_OK.Name = "Btn_OK"
         Me.Btn_OK.Size = New System.Drawing.Size(125, 30)
         Me.Btn_OK.TabIndex = 18
@@ -506,11 +521,137 @@ Partial Class FormProjectFence
         Me.Btn_OK.Text = "ОК"
         Me.Btn_OK.UseVisualStyleBackColor = True
         '
+        'Label18
+        '
+        Me.Label18.AutoSize = True
+        Me.Label18.Location = New System.Drawing.Point(268, 25)
+        Me.Label18.Name = "Label18"
+        Me.Label18.Size = New System.Drawing.Size(60, 13)
+        Me.Label18.TabIndex = 11
+        Me.Label18.Text = "Ширина, м"
+        '
+        'NUpDown_widthFund
+        '
+        Me.NUpDown_widthFund.DecimalPlaces = 2
+        Me.NUpDown_widthFund.Location = New System.Drawing.Point(200, 23)
+        Me.NUpDown_widthFund.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
+        Me.NUpDown_widthFund.Name = "NUpDown_widthFund"
+        Me.NUpDown_widthFund.Size = New System.Drawing.Size(60, 20)
+        Me.NUpDown_widthFund.TabIndex = 10
+        '
+        'Label19
+        '
+        Me.Label19.AutoSize = True
+        Me.Label19.Location = New System.Drawing.Point(270, 104)
+        Me.Label19.Name = "Label19"
+        Me.Label19.Size = New System.Drawing.Size(73, 13)
+        Me.Label19.TabIndex = 13
+        Me.Label19.Text = "Уширение, м"
+        '
+        'NUpDown_deltaSizePreparation
+        '
+        Me.NUpDown_deltaSizePreparation.DecimalPlaces = 2
+        Me.NUpDown_deltaSizePreparation.Location = New System.Drawing.Point(202, 102)
+        Me.NUpDown_deltaSizePreparation.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
+        Me.NUpDown_deltaSizePreparation.Name = "NUpDown_deltaSizePreparation"
+        Me.NUpDown_deltaSizePreparation.Size = New System.Drawing.Size(60, 20)
+        Me.NUpDown_deltaSizePreparation.TabIndex = 12
+        '
+        'RButton_Homut
+        '
+        Me.RButton_Homut.AutoSize = True
+        Me.RButton_Homut.Checked = True
+        Me.RButton_Homut.Location = New System.Drawing.Point(8, 153)
+        Me.RButton_Homut.Name = "RButton_Homut"
+        Me.RButton_Homut.Size = New System.Drawing.Size(112, 17)
+        Me.RButton_Homut.TabIndex = 22
+        Me.RButton_Homut.TabStop = True
+        Me.RButton_Homut.Text = "Крепление-хомут"
+        Me.RButton_Homut.UseVisualStyleBackColor = True
+        '
+        'RButton_Skoba
+        '
+        Me.RButton_Skoba.AutoSize = True
+        Me.RButton_Skoba.Location = New System.Drawing.Point(126, 153)
+        Me.RButton_Skoba.Name = "RButton_Skoba"
+        Me.RButton_Skoba.Size = New System.Drawing.Size(113, 17)
+        Me.RButton_Skoba.TabIndex = 23
+        Me.RButton_Skoba.Text = "Крепление-скоба"
+        Me.RButton_Skoba.UseVisualStyleBackColor = True
+        '
+        'CBox_nameZagl
+        '
+        Me.CBox_nameZagl.FormattingEnabled = True
+        Me.CBox_nameZagl.Location = New System.Drawing.Point(197, 44)
+        Me.CBox_nameZagl.Name = "CBox_nameZagl"
+        Me.CBox_nameZagl.Size = New System.Drawing.Size(149, 21)
+        Me.CBox_nameZagl.TabIndex = 12
+        '
+        'Label17
+        '
+        Me.Label17.AutoSize = True
+        Me.Label17.Location = New System.Drawing.Point(244, 28)
+        Me.Label17.Name = "Label17"
+        Me.Label17.Size = New System.Drawing.Size(56, 13)
+        Me.Label17.TabIndex = 13
+        Me.Label17.Text = "Заглушка"
+        '
+        'CBox_KrlastPillar
+        '
+        Me.CBox_KrlastPillar.FormattingEnabled = True
+        Me.CBox_KrlastPillar.Location = New System.Drawing.Point(10, 193)
+        Me.CBox_KrlastPillar.Name = "CBox_KrlastPillar"
+        Me.CBox_KrlastPillar.Size = New System.Drawing.Size(150, 21)
+        Me.CBox_KrlastPillar.TabIndex = 24
+        '
+        'Label20
+        '
+        Me.Label20.AutoSize = True
+        Me.Label20.Location = New System.Drawing.Point(32, 177)
+        Me.Label20.Name = "Label20"
+        Me.Label20.Size = New System.Drawing.Size(88, 13)
+        Me.Label20.TabIndex = 25
+        Me.Label20.Text = "Крайняя стойка"
+        '
+        'CBox_KrMiddlePillar
+        '
+        Me.CBox_KrMiddlePillar.FormattingEnabled = True
+        Me.CBox_KrMiddlePillar.Location = New System.Drawing.Point(193, 193)
+        Me.CBox_KrMiddlePillar.Name = "CBox_KrMiddlePillar"
+        Me.CBox_KrMiddlePillar.Size = New System.Drawing.Size(150, 21)
+        Me.CBox_KrMiddlePillar.TabIndex = 26
+        '
+        'Label21
+        '
+        Me.Label21.AutoSize = True
+        Me.Label21.Location = New System.Drawing.Point(202, 177)
+        Me.Label21.Name = "Label21"
+        Me.Label21.Size = New System.Drawing.Size(126, 13)
+        Me.Label21.TabIndex = 27
+        Me.Label21.Text = "Промежуточная стойка"
+        '
+        'Label22
+        '
+        Me.Label22.AutoSize = True
+        Me.Label22.Location = New System.Drawing.Point(171, 77)
+        Me.Label22.Name = "Label22"
+        Me.Label22.Size = New System.Drawing.Size(113, 13)
+        Me.Label22.TabIndex = 5
+        Me.Label22.Text = "Шаблон оформления"
+        '
+        'CBox_templateXML
+        '
+        Me.CBox_templateXML.FormattingEnabled = True
+        Me.CBox_templateXML.Location = New System.Drawing.Point(9, 74)
+        Me.CBox_templateXML.Name = "CBox_templateXML"
+        Me.CBox_templateXML.Size = New System.Drawing.Size(156, 21)
+        Me.CBox_templateXML.TabIndex = 4
+        '
         'FormProjectFence
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(376, 658)
+        Me.ClientSize = New System.Drawing.Size(376, 728)
         Me.Controls.Add(Me.Btn_OK)
         Me.Controls.Add(Me.btn_Cancel)
         Me.Controls.Add(Me.GroupBox4)
@@ -529,15 +670,17 @@ Partial Class FormProjectFence
         Me.GroupBox2.PerformLayout()
         CType(Me.NUpDown_widthPillar, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_diameterPillar, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.NUpDown_heightPillar, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.NUpDown_depthPillar, System.ComponentModel.ISupportInitialize).EndInit()
         Me.GroupBox3.ResumeLayout(False)
         Me.GroupBox3.PerformLayout()
-        CType(Me.NUpDown_widthPanel, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.NUpDown_panelEdgeClearance, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_offsetUpPillar, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_sizeBox, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_diametrPr, System.ComponentModel.ISupportInitialize).EndInit()
         Me.GroupBox4.ResumeLayout(False)
         Me.GroupBox4.PerformLayout()
+        CType(Me.NUpDown_widthFund, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.NUpDown_deltaSizePreparation, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
@@ -563,7 +706,7 @@ Partial Class FormProjectFence
     Friend WithEvents Label11 As Windows.Forms.Label
     Friend WithEvents NUpDown_diameterPillar As Windows.Forms.NumericUpDown
     Friend WithEvents Label12 As Windows.Forms.Label
-    Friend WithEvents NUpDown_heightPillar As Windows.Forms.NumericUpDown
+    Friend WithEvents NUpDown_depthPillar As Windows.Forms.NumericUpDown
     Friend WithEvents GroupBox3 As Windows.Forms.GroupBox
     Friend WithEvents Label14 As Windows.Forms.Label
     Friend WithEvents NUpDown_diametrPr As Windows.Forms.NumericUpDown
@@ -582,6 +725,18 @@ Partial Class FormProjectFence
     Friend WithEvents LabelEdgeClearance As Windows.Forms.Label
     Friend WithEvents Label15 As Windows.Forms.Label
     Friend WithEvents NUpDown_sizeBox As Windows.Forms.NumericUpDown
+    Friend WithEvents Label19 As Windows.Forms.Label
+    Friend WithEvents NUpDown_deltaSizePreparation As Windows.Forms.NumericUpDown
+    Friend WithEvents Label18 As Windows.Forms.Label
+    Friend WithEvents NUpDown_widthFund As Windows.Forms.NumericUpDown
     Friend WithEvents Label17 As Windows.Forms.Label
-    Friend WithEvents NUpDown_widthPanel As Windows.Forms.NumericUpDown
+    Friend WithEvents CBox_nameZagl As Windows.Forms.ComboBox
+    Friend WithEvents Label21 As Windows.Forms.Label
+    Friend WithEvents CBox_KrMiddlePillar As Windows.Forms.ComboBox
+    Friend WithEvents Label20 As Windows.Forms.Label
+    Friend WithEvents CBox_KrlastPillar As Windows.Forms.ComboBox
+    Friend WithEvents RButton_Skoba As Windows.Forms.RadioButton
+    Friend WithEvents RButton_Homut As Windows.Forms.RadioButton
+    Friend WithEvents Label22 As Windows.Forms.Label
+    Friend WithEvents CBox_templateXML As Windows.Forms.ComboBox
 End Class
