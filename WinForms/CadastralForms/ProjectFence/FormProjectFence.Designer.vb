@@ -44,6 +44,8 @@ Partial Class FormProjectFence
         Me.NUpDown_diameterPillar = New System.Windows.Forms.NumericUpDown()
         Me.Label12 = New System.Windows.Forms.Label()
         Me.NUpDown_depthPillar = New System.Windows.Forms.NumericUpDown()
+        Me.LabelHeightPost = New System.Windows.Forms.Label()
+        Me.NUpDown_heightPost = New System.Windows.Forms.NumericUpDown()
         Me.GroupBox3 = New System.Windows.Forms.GroupBox()
         Me.LabelEdgeClearance = New System.Windows.Forms.Label()
         Me.NUpDown_panelEdgeClearance = New System.Windows.Forms.NumericUpDown()
@@ -85,6 +87,7 @@ Partial Class FormProjectFence
         CType(Me.NUpDown_widthPillar, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_diameterPillar, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_depthPillar, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.NUpDown_heightPost, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox3.SuspendLayout()
         CType(Me.NUpDown_panelEdgeClearance, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NUpDown_offsetUpPillar, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -244,11 +247,13 @@ Partial Class FormProjectFence
         Me.GroupBox2.Controls.Add(Me.Label11)
         Me.GroupBox2.Controls.Add(Me.Label7)
         Me.GroupBox2.Controls.Add(Me.NUpDown_depthPillar)
+        Me.GroupBox2.Controls.Add(Me.LabelHeightPost)
+        Me.GroupBox2.Controls.Add(Me.NUpDown_heightPost)
         Me.GroupBox2.Controls.Add(Me.NUpDown_diameterPillar)
         Me.GroupBox2.Controls.Add(Me.NUpDown_tichnessPillar)
         Me.GroupBox2.Location = New System.Drawing.Point(12, 180)
         Me.GroupBox2.Name = "GroupBox2"
-        Me.GroupBox2.Size = New System.Drawing.Size(352, 163)
+        Me.GroupBox2.Size = New System.Drawing.Size(352, 182)
         Me.GroupBox2.TabIndex = 14
         Me.GroupBox2.TabStop = False
         Me.GroupBox2.Text = "Стойки ограждения"
@@ -330,6 +335,26 @@ Partial Class FormProjectFence
         Me.NUpDown_depthPillar.TabIndex = 0
         Me.NUpDown_depthPillar.Value = New Decimal(New Integer() {15, 0, 0, 65536})
         '
+        'LabelHeightPost
+        '
+        Me.LabelHeightPost.AutoSize = True
+        Me.LabelHeightPost.Location = New System.Drawing.Point(96, 151)
+        Me.LabelHeightPost.Name = "LabelHeightPost"
+        Me.LabelHeightPost.Size = New System.Drawing.Size(145, 13)
+        Me.LabelHeightPost.TabIndex = 28
+        Me.LabelHeightPost.Text = "Высота над землёй, м"
+        '
+        'NUpDown_heightPost
+        '
+        Me.NUpDown_heightPost.DecimalPlaces = 2
+        Me.NUpDown_heightPost.Location = New System.Drawing.Point(10, 149)
+        Me.NUpDown_heightPost.Maximum = New Decimal(New Integer() {1000000000, 0, 0, 0})
+        Me.NUpDown_heightPost.Minimum = New Decimal(New Integer() {1, 0, 0, 131072})
+        Me.NUpDown_heightPost.Name = "NUpDown_heightPost"
+        Me.NUpDown_heightPost.Size = New System.Drawing.Size(80, 20)
+        Me.NUpDown_heightPost.TabIndex = 29
+        Me.NUpDown_heightPost.Value = New Decimal(New Integer() {2, 0, 0, 0})
+        '
         'GroupBox3
         '
         Me.GroupBox3.Controls.Add(Me.Label21)
@@ -348,7 +373,7 @@ Partial Class FormProjectFence
         Me.GroupBox3.Controls.Add(Me.NUpDown_diametrPr)
         Me.GroupBox3.Controls.Add(Me.Label13)
         Me.GroupBox3.Controls.Add(Me.CBox_typePanel)
-        Me.GroupBox3.Location = New System.Drawing.Point(12, 349)
+        Me.GroupBox3.Location = New System.Drawing.Point(12, 368)
         Me.GroupBox3.Name = "GroupBox3"
         Me.GroupBox3.Size = New System.Drawing.Size(352, 220)
         Me.GroupBox3.TabIndex = 15
@@ -460,7 +485,7 @@ Partial Class FormProjectFence
         Me.GroupBox4.Controls.Add(Me.Label6)
         Me.GroupBox4.Controls.Add(Me.CBox_egSurface)
         Me.GroupBox4.Controls.Add(Me.CBox_ProjectSurface)
-        Me.GroupBox4.Location = New System.Drawing.Point(12, 575)
+        Me.GroupBox4.Location = New System.Drawing.Point(12, 594)
         Me.GroupBox4.Name = "GroupBox4"
         Me.GroupBox4.Size = New System.Drawing.Size(351, 105)
         Me.GroupBox4.TabIndex = 16
@@ -503,7 +528,7 @@ Partial Class FormProjectFence
         '
         'btn_Cancel
         '
-        Me.btn_Cancel.Location = New System.Drawing.Point(13, 686)
+        Me.btn_Cancel.Location = New System.Drawing.Point(13, 705)
         Me.btn_Cancel.Name = "btn_Cancel"
         Me.btn_Cancel.Size = New System.Drawing.Size(125, 30)
         Me.btn_Cancel.TabIndex = 17
@@ -513,7 +538,7 @@ Partial Class FormProjectFence
         '
         'Btn_OK
         '
-        Me.Btn_OK.Location = New System.Drawing.Point(239, 686)
+        Me.Btn_OK.Location = New System.Drawing.Point(239, 705)
         Me.Btn_OK.Name = "Btn_OK"
         Me.Btn_OK.Size = New System.Drawing.Size(125, 30)
         Me.Btn_OK.TabIndex = 18
@@ -651,7 +676,7 @@ Partial Class FormProjectFence
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(376, 728)
+        Me.ClientSize = New System.Drawing.Size(376, 747)
         Me.Controls.Add(Me.Btn_OK)
         Me.Controls.Add(Me.btn_Cancel)
         Me.Controls.Add(Me.GroupBox4)
@@ -671,6 +696,7 @@ Partial Class FormProjectFence
         CType(Me.NUpDown_widthPillar, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_diameterPillar, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NUpDown_depthPillar, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.NUpDown_heightPost, System.ComponentModel.ISupportInitialize).EndInit()
         Me.GroupBox3.ResumeLayout(False)
         Me.GroupBox3.PerformLayout()
         CType(Me.NUpDown_panelEdgeClearance, System.ComponentModel.ISupportInitialize).EndInit()
@@ -707,6 +733,8 @@ Partial Class FormProjectFence
     Friend WithEvents NUpDown_diameterPillar As Windows.Forms.NumericUpDown
     Friend WithEvents Label12 As Windows.Forms.Label
     Friend WithEvents NUpDown_depthPillar As Windows.Forms.NumericUpDown
+    Friend WithEvents LabelHeightPost As Windows.Forms.Label
+    Friend WithEvents NUpDown_heightPost As Windows.Forms.NumericUpDown
     Friend WithEvents GroupBox3 As Windows.Forms.GroupBox
     Friend WithEvents Label14 As Windows.Forms.Label
     Friend WithEvents NUpDown_diametrPr As Windows.Forms.NumericUpDown

@@ -10,6 +10,7 @@
     Public materialPg As String = ""
 
     Public depthPillar As Double = 2.5
+    Public heightPost As Double = 2.0
     Public diameterPillar As Double = 0.6
     Public widthPillar As Double = 0.6
     Public materialPillar As String = ""
@@ -35,6 +36,8 @@
     Public Sub New(ByVal generalDirectory As String, ByVal listEgSurf As List(Of String), ByVal listProjectSurf As List(Of String))
         ' Этот вызов является обязательным для конструктора.
         InitializeComponent()
+        RButton_Homut.Checked = True
+        RButton_Skoba.Enabled = False
         'читаем шаблон оформления
         dictTemplateFiles = TemplateXML.readTemplatesXML(generalDirectory)
         putchTemplateFieldData = TemplateXML.readSemanticData("FieldData.xml", generalDirectory)
@@ -74,6 +77,22 @@
     End Sub
 
     Private Sub Btn_OK_Click(sender As Object, e As EventArgs) Handles Btn_OK.Click
+        If Not IO.File.Exists(putchTemplateXML) OrElse Not IO.File.Exists(putshTemplateDWG) Then
+            Windows.Forms.MessageBox.Show("Выберите XML-шаблон с одноимённым DWG.")
+            Return
+        End If
+        If CBox_typePanel.SelectedIndex < 0 OrElse CBox_nameZagl.SelectedIndex < 0 Then
+            Windows.Forms.MessageBox.Show("Выберите профиль панели и заглушку из шаблона.")
+            Return
+        End If
+        If NUpDown_heightPg.Value >= NUpDown_depthFund.Value Then
+            Windows.Forms.MessageBox.Show("Полная глубина фундамента должна быть больше толщины подготовки.")
+            Return
+        End If
+        If NUpDown_heightPost.Value <= 0 Then
+            Windows.Forms.MessageBox.Show("Высота стойки над поверхностью должна быть больше нуля.")
+            Return
+        End If
         boolShow = True
         diametrFund = NUpDown_diametrFund.Value
         widthFund = NUpDown_widthFund.Value
@@ -85,6 +104,7 @@
         materialPg = CBox_materialPg.Text
         'стойки
         depthPillar = NUpDown_depthPillar.Value
+        heightPost = NUpDown_heightPost.Value
         diameterPillar = NUpDown_diameterPillar.Value
         widthPillar = NUpDown_widthPillar.Value
         tichnessPillar = NUpDown_tichnessPillar.Value / 1000
@@ -123,40 +143,33 @@
     End Sub
 
     Private Sub CBox_templateXML_SelectedIndexChanged(sender As Object, e As EventArgs) Handles CBox_templateXML.SelectedIndexChanged
-        Dim nameTemplateFile As String = CBox_templateXML.Text
-        If dictTemplateFiles.ContainsValue(nameTemplateFile) = True Then
-            Dim foundKey As String = Nothing
-            For Each kvp As KeyValuePair(Of String, String) In dictTemplateFiles
-                If String.Equals(kvp.Value, nameTemplateFile, StringComparison.OrdinalIgnoreCase) Then
-                    foundKey = kvp.Key
-                    putchTemplateXML = foundKey
-                    Exit For
-                End If
-            Next
+        Dim key = TryCast(CBox_templateXML.SelectedItem, String)
+        putchTemplateXML = ""
+        putshTemplateDWG = ""
+        Dim choices As String() = {}
+        If key IsNot Nothing AndAlso dictTemplateFiles.TryGetValue(key, putchTemplateXML) Then
+            putshTemplateDWG = IO.Path.ChangeExtension(putchTemplateXML, ".dwg")
+            TemplateXML.FuncReadObjectToXML(putchTemplateXML, "Благоустройство и озеленение территории",
+                                            "Профиль сетки ограждения", StructureElement.typeGeometryObject.block, choices)
         End If
-        If IO.File.Exists(putchTemplateXML) Then
-            Dim arrayBlkProfPanel As String() = {}
-            Dim boolReadTypePanel As Boolean = TemplateXML.FuncReadObjectToXML(
-        putchTemplateXML,
-        "Благоустройство и озеленение территории",
-        "Профиль сетки ограждения",
-        StructureElement.typeGeometryObject.block,
-        arrayBlkProfPanel)
+        For Each combo In {CBox_typePanel, CBox_nameZagl, CBox_KrlastPillar, CBox_KrMiddlePillar}
+            combo.DataSource = choices.ToArray()
+        Next
+        SelectFenceItem(CBox_typePanel, "профиль")
+        SelectFenceItem(CBox_nameZagl, "заглуш")
+        SelectFenceItem(CBox_KrlastPillar, "хомут", "крайн")
+        SelectFenceItem(CBox_KrMiddlePillar, "хомут", "сред", "промежут")
+    End Sub
 
-            If arrayBlkProfPanel IsNot Nothing AndAlso arrayBlkProfPanel.Length > 0 Then
-                ' Каждому ComboBox'у — СВОЯ копия массива
-                CBox_typePanel.DataSource = arrayBlkProfPanel.Clone()
-                CBox_nameZagl.DataSource = arrayBlkProfPanel.Clone()
-                CBox_KrlastPillar.DataSource = arrayBlkProfPanel.Clone()
-                CBox_KrMiddlePillar.DataSource = arrayBlkProfPanel.Clone()
-
-                ' Сбрасываем выбор (или ставим 0 — по желанию)
-                CBox_typePanel.SelectedIndex = 0
-                CBox_nameZagl.SelectedIndex = 3
-                CBox_KrlastPillar.SelectedIndex = 2
-                CBox_KrMiddlePillar.SelectedIndex = 1
+    Private Shared Sub SelectFenceItem(combo As Windows.Forms.ComboBox, kind As String, ParamArray roles As String())
+        For i = 0 To combo.Items.Count - 1
+            Dim description = combo.Items(i).ToString()
+            If description.IndexOf(kind, StringComparison.OrdinalIgnoreCase) >= 0 AndAlso
+                (roles.Length = 0 OrElse roles.Any(Function(role) description.IndexOf(role, StringComparison.OrdinalIgnoreCase) >= 0)) Then
+                combo.SelectedIndex = i
+                Return
             End If
-        End If
-
+        Next
+        combo.SelectedIndex = -1
     End Sub
 End Class
