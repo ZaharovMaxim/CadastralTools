@@ -24,6 +24,7 @@ Public Class StructureElement
         <Description("Характерная линия")> featureLine = 10
         <Description("ТочкаCOGO")> pointCOGO = 11
         <Description("Примечание для линий")> notelineLabel = 12
+        <Description("Модель")> model = 13
     End Enum
     Public Enum classObject
         <Description("Иной объект")> OtherElement = 0
@@ -95,6 +96,11 @@ Public Class StructureElement
         'выноски
         <Description("Выноска")> ProjectLeader = 500
         <Description("Внутренний островок")> ProjectOstrov = 501
+        'сетчатое ограждение
+        <Description("Сетчатое ограждение")> FenceRoad = 502
+
+
+
         '<Description("Водопровод общего назначения")> ProjectWaterLine_General = 200
         '<Description("Водопровод хозяйственно-питьевой")> ProjectWaterLine_Drinking = 201
         '<Description("Водопровод производственный")> ProjectWaterLine_Industrial = 202
@@ -369,7 +375,7 @@ Public Class StructureElement
             result.NameClassObject = CadastralTools.StructureElement.classObject.TOPOGRAPHY
         End If
         result.TypeGeometry = typeGeometry
-        'result.NameTypeObject = nameObject.ProjectPoint
+        result.NameTypeObject = nameObject.OtherObject
         result.TableObject = nameTable
         result.Description = deskObject
         result.TablePS = tablePS

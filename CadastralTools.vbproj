@@ -18,7 +18,7 @@
     <DebugType>full</DebugType>
     <DefineDebug>true</DefineDebug>
     <DefineTrace>true</DefineTrace>
-    <OutputPath>K:\Civil3DToolsUtility\NET\</OutputPath>
+    <OutputPath>..\..\NET\</OutputPath>
     <DocumentationFile>CadastralTools.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
   </PropertyGroup>
@@ -51,7 +51,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="NetTopologySuite">
-      <HintPath>K:\Civil3DToolsUtility\NET\NetTopologySuite.dll</HintPath>
+      <HintPath>..\..\NET\NetTopologySuite.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
@@ -122,12 +122,14 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AI\BionicApiClient.vb" />
     <Compile Include="CadastralFunction\CadastralInfo.vb" />
     <Compile Include="CadastralObject\CadastralLeader.vb" />
     <Compile Include="CadastralObject\CadastralLine.vb" />
     <Compile Include="CadastralObject\CadastralOstrov.vb" />
     <Compile Include="CadastralObject\CadastralPolygon.vb" />
     <Compile Include="CadastralObject\SelectCadastralObject.vb" />
+    <Compile Include="CivilFenceProject\FenceProject.vb" />
     <Compile Include="CivilLandProject\CadastralPoint\CadastralPoint.vb" />
     <Compile Include="CivilLandProject\ImportKPT\ImportKPT.vb" />
     <Compile Include="CivilLandProject\ImportKPT\ImportMapPlan.vb" />
@@ -219,6 +221,9 @@
     <Compile Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="WinForms\CadastralForms\ProjectFence\FormProjectGate.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="WinForms\FormUpdateProgram.Designer.vb">
       <DependentUpon>FormUpdateProgram.vb</DependentUpon>
     </Compile>
@@ -262,6 +267,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.resx">
       <DependentUpon>FormProjectFence.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WinForms\CadastralForms\ProjectFence\FormProjectGate.resx">
+      <DependentUpon>FormProjectGate.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\FormUpdateProgram.resx">
       <DependentUpon>FormUpdateProgram.vb</DependentUpon>

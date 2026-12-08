@@ -1,12 +1,9 @@
 Imports System.Collections.ObjectModel
 Imports System.ComponentModel
 Imports System.Net
-Imports System.Reflection.Metadata
 Imports CadastralTools.StructureElement
-Imports FuncToolsCivilUtilities.StructureElement
 Imports NetTopologySuite.Algorithm
 Imports NetTopologySuite.Geometries
-Imports NetTopologySuite.Utilities
 Imports Newtonsoft.Json
 'Массив 0-tag, 1-содержание атрибута, 2-высота атрибута, 3-угол наклона атрибута, 4-стиль текста, 5-цвет
 Public Class AttributeData

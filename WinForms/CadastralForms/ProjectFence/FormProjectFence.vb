@@ -141,19 +141,26 @@
     Private Sub NUpDown_heightPillar_ValueChanged(sender As Object, e As EventArgs) Handles NUpDown_depthPillar.ValueChanged
 
     End Sub
-
+    '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    'выбор шаблона XML
     Private Sub CBox_templateXML_SelectedIndexChanged(sender As Object, e As EventArgs) Handles CBox_templateXML.SelectedIndexChanged
         Dim key = TryCast(CBox_templateXML.SelectedItem, String)
         putchTemplateXML = ""
         putshTemplateDWG = ""
-        Dim choices As String() = {}
+        Dim blockElement As String() = {}
+        Dim modelElement As String() = {}
         If key IsNot Nothing AndAlso dictTemplateFiles.TryGetValue(key, putchTemplateXML) Then
             putshTemplateDWG = IO.Path.ChangeExtension(putchTemplateXML, ".dwg")
             TemplateXML.FuncReadObjectToXML(putchTemplateXML, "Благоустройство и озеленение территории",
-                                            "Профиль сетки ограждения", StructureElement.typeGeometryObject.block, choices)
+                                            "Сетчатое ограждение автомобильной дороги", StructureElement.typeGeometryObject.block, blockElement)
+            TemplateXML.FuncReadObjectToXML(putchTemplateXML, "Благоустройство и озеленение территории",
+                                            "Сетчатое ограждение автомобильной дороги", StructureElement.typeGeometryObject.model, modelElement)
         End If
-        For Each combo In {CBox_typePanel, CBox_nameZagl, CBox_KrlastPillar, CBox_KrMiddlePillar}
-            combo.DataSource = choices.ToArray()
+        For Each combo In {CBox_typePanel}
+            combo.DataSource = blockElement.ToArray()
+        Next
+        For Each combo In {CBox_nameZagl, CBox_KrlastPillar, CBox_KrMiddlePillar}
+            combo.DataSource = modelElement.ToArray()
         Next
         SelectFenceItem(CBox_typePanel, "профиль")
         SelectFenceItem(CBox_nameZagl, "заглуш")
