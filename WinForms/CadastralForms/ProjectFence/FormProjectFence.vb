@@ -1,4 +1,4 @@
-﻿Public Class FormProjectFence
+Public Class FormProjectFence
     Public boolShow As Boolean = False
 
     Public diametrFund As Double = 0.2 'диаметр фундамента
@@ -22,6 +22,8 @@
     Public diameterPr As Double = 0.004
     Public sizeBox As Double = 0.2
     Public offsetUpPillar As Double = 0.05
+    Public firstUpGroundFastening As Double = 0.05
+    Public distanceFastening As Double = 0.4
     Public nameLastHm As String = ""
     Public nameMiddleHm As String = ""
     Public boolHm As Boolean = True
@@ -115,7 +117,9 @@
         panelEdgeClearance = NUpDown_panelEdgeClearance.Value
         diameterPr = NUpDown_diametrPr.Value / 1000
         sizeBox = NUpDown_sizeBox.Value / 1000
-        offsetUpPillar = NUpDown_offsetUpPillar.Value
+        offsetUpPillar = NUpDown_offsetUpGround.Value
+        firstUpGroundFastening = NUpDown_FirstUpGrountFastening.Value
+        distanceFastening = NUpDown_DistanceFastening.Value
         nameLastHm = CBox_KrlastPillar.Text
         nameMiddleHm = CBox_KrMiddlePillar.Text
         If RButton_Homut.Checked = True Then
