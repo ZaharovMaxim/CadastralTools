@@ -33,20 +33,21 @@ Public Class JsonValidator
             Return False
         End Try
     End Function
-    'чтение отдельного поля строки json
     Public Shared Function GetValueFromJson(jsonString As String, parameterName As String) As Object
         Try
-            ' Парсим JSON в JObject
-            Dim jsonObj As JObject = JObject.Parse(jsonString)
-
-            ' Получаем значение по имени параметра
-            Dim token As JToken = jsonObj.SelectToken(parameterName)
-
-            If token IsNot Nothing Then
-                Return token.ToString()
-            Else
+            If String.IsNullOrEmpty(jsonString) OrElse String.IsNullOrEmpty(parameterName) Then
                 Return Nothing
             End If
+
+            Dim jsonObj As JObject = JObject.Parse(jsonString)
+
+            ' GetValue ищет свойство без учёта регистра
+            Dim token As JToken = Nothing
+            If jsonObj.TryGetValue(parameterName, StringComparison.OrdinalIgnoreCase, token) Then
+                Return token.ToString()
+            End If
+
+            Return Nothing
         Catch ex As Exception
             Return Nothing
         End Try
@@ -230,6 +231,29 @@ Public Class JsonValidator
 
         Return result
     End Function
+    'функция возвращает номер участка и номер контура из файла json
+    Public Shared Function getNumberFromJson(ByVal jsonString As String, ByRef numberParcel As Integer, ByRef numberCounter As Integer) As Boolean
+        Try
+            If String.IsNullOrEmpty(jsonString) Then
+                Return Nothing
+            End If
 
+            Dim jsonObj As JObject = JObject.Parse(jsonString)
+            Dim listNumber As List(Of String) = New List(Of String) From {"number", "conditionalNumber", "cad_number", "Reg_numb_border"}
+            For i As Integer = 0 To listNumber.Count - 1
+                Dim nameField As String = listNumber(i)
+                Dim valParametr As String = JsonValidator.GetValueFromJson(jsonString, nameField)
+                If IsNothing(valParametr) = False Then
+                    'отделяем номер контура от обозначения участка
+                    numberParcel = DataFormatting.GetNumberBeforeParenthesis(valParametr)
+                    numberCounter = DataFormatting.GetNumberInParenthesis(valParametr)
+                    Return True
+                End If
+            Next
+        Catch ex As Exception
+            Return Nothing
+        End Try
+        Return False
+    End Function
 End Class
 

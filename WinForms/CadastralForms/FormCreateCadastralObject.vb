@@ -92,11 +92,11 @@ Public Class FormCreateCadastralObject
                 Dim boolObjectZn As String = TemplateXML.FuncReadObjectToXML(fileTemlateXML, nameCategory, nameTableZn, typeGeometry, arrayObjectZn)
                 If arrayObjectZn.Length > 0 Then
                     ComboBox_TypeObject.DataSource = arrayObjectZn
-                    Dim arrayObjectLeader As String() = {}
-                    Dim boolObjectLeader As String = TemplateXML.FuncReadObjectToXML(fileTemlateXML, nameCategory, nameTableZn, StructureElement.typeGeometryObject.leader, arrayObjectLeader)
-                    If arrayObjectLeader.Length > 0 Then
-                        ComboBox_TextLeader.DataSource = arrayObjectLeader
-                    End If
+                    'Dim arrayObjectLeader As String() = {}
+                    'Dim boolObjectLeader As String = TemplateXML.FuncReadObjectToXML(fileTemlateXML, nameCategory, nameTableZn, StructureElement.typeGeometryObject.leader, arrayObjectLeader)
+                    'If arrayObjectLeader.Length > 0 Then
+                    '    ComboBox_TextLeader.DataSource = arrayObjectLeader
+                    'End If
                 End If
             End If
         End If
@@ -264,9 +264,11 @@ Public Class FormCreateCadastralObject
         Else
             boolSortElements = False
         End If
-        maskTextLeader = dictMaskMLeader.Item(ComboBox_TextLeader.Text)
-        labelMLeader = ComboBox_TextLeader.Text
-        nameStyleLeader = ComboBox_StyleLeader.Text
+        If dictMaskMLeader.ContainsKey(ComboBox_TextLeader.Text) = True Then
+            maskTextLeader = dictMaskMLeader.Item(ComboBox_TextLeader.Text)
+            labelMLeader = ComboBox_TextLeader.Text
+            nameStyleLeader = ComboBox_StyleLeader.Text
+        End If
         Me.Hide()
     End Sub
 
