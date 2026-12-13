@@ -18,7 +18,7 @@
     <DebugType>full</DebugType>
     <DefineDebug>true</DefineDebug>
     <DefineTrace>true</DefineTrace>
-    <OutputPath>K:\Civil3DToolsUtility\NET\</OutputPath>
+    <OutputPath>..\..\NET\</OutputPath>
     <DocumentationFile>CadastralTools.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
   </PropertyGroup>
@@ -51,7 +51,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="NetTopologySuite">
-      <HintPath>K:\Civil3DToolsUtility\NET\NetTopologySuite.dll</HintPath>
+      <HintPath>..\..\NET\NetTopologySuite.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
@@ -138,6 +138,13 @@
     <Compile Include="CivilLandProject\StructureElement.vb" />
     <Compile Include="DataFormatting\DataFormatting.vb" />
     <Compile Include="FuncNetTopologySuite\FuncNetTopologySuite.vb" />
+    <Compile Include="FuncNetTopologySuite\FuncNetTopologySuite.Buffer.vb" />
+    <Compile Include="WinForms\CadastralForms\FormBufferZone.Designer.vb">
+      <DependentUpon>FormBufferZone.vb</DependentUpon>
+    </Compile>
+    <Compile Include="WinForms\CadastralForms\FormBufferZone.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="InstalProgram\GoogleDriveDownloader.vb" />
     <Compile Include="JSON\JsonValidator.vb" />
     <Compile Include="MathFunction\MathFunction.vb" />
@@ -264,6 +271,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\CadastralForms\FormSelectObject.resx">
       <DependentUpon>FormSelectObject.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WinForms\CadastralForms\FormBufferZone.resx">
+      <DependentUpon>FormBufferZone.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\CadastralForms\ProjectFence\FormProjectFence.resx">
       <DependentUpon>FormProjectFence.vb</DependentUpon>

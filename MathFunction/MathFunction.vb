@@ -223,10 +223,10 @@ Public Class MathFunction
     'записывает значение в двумерный массив
     Public Shared Function setValueToArray2d(ByVal ArrayData As String(,), ByVal nameField As String, ByVal value As String, Optional indexField As Integer = 0, Optional indexVal As Integer = 1) As Boolean
         setValueToArray2d = False
-        If IsNothing(nameField) Then Return ""
-        If IsArray(ArrayData) = False Then Return ""
-        If ArrayData.GetUpperBound(0) < indexField Then Return ""
-        If ArrayData.GetUpperBound(0) < indexVal Then Return ""
+        If IsNothing(nameField) Then Return False
+        If IsArray(ArrayData) = False Then Return False
+        If ArrayData.GetUpperBound(0) < indexField Then Return False
+        If ArrayData.GetUpperBound(0) < indexVal Then Return False
         Try
             If IsArray(ArrayData) = True Then
                 For i As Integer = 0 To ArrayData.GetUpperBound(1)

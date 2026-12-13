@@ -1435,18 +1435,15 @@ Public Class FuncNetTopologySuite
     ' Каскадное объединение нескольких полигонов (более эффективное)
     Public Function UnionMultiplePolygons(polygons As IEnumerable(Of Polygon)) As Geometry
         Try
-            If polygons Is Nothing OrElse Not polygons.Any() Then
-                Return Nothing
-            End If
-
-            If polygons.Count() = 1 Then
-                Return polygons.First()
-            End If
-
-            ' Используем каскадный union для большей эффективности
-            Dim unionOp = New CascadedPolygonUnion(polygons)
+            If polygons Is Nothing Then Return Nothing
+            ' CascadedPolygonUnion принимает ICollection(Of Geometry), а не List(Of Polygon).
+            Dim inputs = polygons.Cast(Of Geometry)().ToList()
+            If inputs.Count = 0 Then Return Nothing
+            If inputs.Count = 1 Then Return inputs(0)
+            Dim unionOp = New CascadedPolygonUnion(inputs)
             Return unionOp.Union()
         Catch ex As Exception
+            System.Diagnostics.Trace.WriteLine("[UnionMultiplePolygons] " & ex.Message)
             Return Nothing
         End Try
     End Function

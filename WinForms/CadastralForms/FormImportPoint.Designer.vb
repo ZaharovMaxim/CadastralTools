@@ -23,67 +23,44 @@ Partial Class FormImportPoint
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
-        Me.RadioButton2 = New System.Windows.Forms.RadioButton()
-        Me.RadioButton1 = New System.Windows.Forms.RadioButton()
         Me.Label4 = New System.Windows.Forms.Label()
-        Me.ComboBox4 = New System.Windows.Forms.ComboBox()
+        Me.CBox_templateXML = New System.Windows.Forms.ComboBox()
         Me.Label3 = New System.Windows.Forms.Label()
-        Me.ComboBox3 = New System.Windows.Forms.ComboBox()
+        Me.CBox_deckriptionBlk = New System.Windows.Forms.ComboBox()
         Me.Label2 = New System.Windows.Forms.Label()
-        Me.ComboBox2 = New System.Windows.Forms.ComboBox()
+        Me.CBox_tableZn = New System.Windows.Forms.ComboBox()
         Me.Label1 = New System.Windows.Forms.Label()
-        Me.ComboBox1 = New System.Windows.Forms.ComboBox()
-        Me.Button1 = New System.Windows.Forms.Button()
-        Me.Button2 = New System.Windows.Forms.Button()
+        Me.CBox_categoryZn = New System.Windows.Forms.ComboBox()
+        Me.Btn_Cancel = New System.Windows.Forms.Button()
+        Me.Btn_OK = New System.Windows.Forms.Button()
         Me.GroupBox2 = New System.Windows.Forms.GroupBox()
-        Me.DataGridView1 = New System.Windows.Forms.DataGridView()
+        Me.DataGridView_Coordinates = New System.Windows.Forms.DataGridView()
         Me.Column1 = New System.Windows.Forms.DataGridViewTextBoxColumn()
-        Me.Button3 = New System.Windows.Forms.Button()
+        Me.Btn_selectFile = New System.Windows.Forms.Button()
+        Me.RBtn_insBlkAndPline = New System.Windows.Forms.RadioButton()
+        Me.RBtn_insBlk = New System.Windows.Forms.RadioButton()
+        Me.RBtn_drawPline = New System.Windows.Forms.RadioButton()
         Me.GroupBox1.SuspendLayout()
         Me.GroupBox2.SuspendLayout()
-        CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.DataGridView_Coordinates, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'GroupBox1
         '
-        Me.GroupBox1.Controls.Add(Me.RadioButton2)
-        Me.GroupBox1.Controls.Add(Me.RadioButton1)
         Me.GroupBox1.Controls.Add(Me.Label4)
-        Me.GroupBox1.Controls.Add(Me.ComboBox4)
+        Me.GroupBox1.Controls.Add(Me.CBox_templateXML)
         Me.GroupBox1.Controls.Add(Me.Label3)
-        Me.GroupBox1.Controls.Add(Me.ComboBox3)
+        Me.GroupBox1.Controls.Add(Me.CBox_deckriptionBlk)
         Me.GroupBox1.Controls.Add(Me.Label2)
-        Me.GroupBox1.Controls.Add(Me.ComboBox2)
+        Me.GroupBox1.Controls.Add(Me.CBox_tableZn)
         Me.GroupBox1.Controls.Add(Me.Label1)
-        Me.GroupBox1.Controls.Add(Me.ComboBox1)
+        Me.GroupBox1.Controls.Add(Me.CBox_categoryZn)
         Me.GroupBox1.Location = New System.Drawing.Point(2, 10)
         Me.GroupBox1.Name = "GroupBox1"
-        Me.GroupBox1.Size = New System.Drawing.Size(293, 211)
+        Me.GroupBox1.Size = New System.Drawing.Size(293, 185)
         Me.GroupBox1.TabIndex = 0
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "GroupBox1"
-        '
-        'RadioButton2
-        '
-        Me.RadioButton2.AutoSize = True
-        Me.RadioButton2.Location = New System.Drawing.Point(181, 137)
-        Me.RadioButton2.Name = "RadioButton2"
-        Me.RadioButton2.Size = New System.Drawing.Size(106, 17)
-        Me.RadioButton2.TabIndex = 9
-        Me.RadioButton2.Text = "Мультивыноска"
-        Me.RadioButton2.UseVisualStyleBackColor = True
-        '
-        'RadioButton1
-        '
-        Me.RadioButton1.AutoSize = True
-        Me.RadioButton1.Checked = True
-        Me.RadioButton1.Location = New System.Drawing.Point(4, 137)
-        Me.RadioButton1.Name = "RadioButton1"
-        Me.RadioButton1.Size = New System.Drawing.Size(50, 17)
-        Me.RadioButton1.TabIndex = 8
-        Me.RadioButton1.TabStop = True
-        Me.RadioButton1.Text = "Блок"
-        Me.RadioButton1.UseVisualStyleBackColor = True
         '
         'Label4
         '
@@ -94,30 +71,30 @@ Partial Class FormImportPoint
         Me.Label4.TabIndex = 7
         Me.Label4.Text = "Шаблон"
         '
-        'ComboBox4
+        'CBox_templateXML
         '
-        Me.ComboBox4.FormattingEnabled = True
-        Me.ComboBox4.Location = New System.Drawing.Point(5, 32)
-        Me.ComboBox4.Name = "ComboBox4"
-        Me.ComboBox4.Size = New System.Drawing.Size(274, 21)
-        Me.ComboBox4.TabIndex = 6
+        Me.CBox_templateXML.FormattingEnabled = True
+        Me.CBox_templateXML.Location = New System.Drawing.Point(5, 32)
+        Me.CBox_templateXML.Name = "CBox_templateXML"
+        Me.CBox_templateXML.Size = New System.Drawing.Size(274, 21)
+        Me.CBox_templateXML.TabIndex = 6
         '
         'Label3
         '
         Me.Label3.AutoSize = True
-        Me.Label3.Location = New System.Drawing.Point(123, 160)
+        Me.Label3.Location = New System.Drawing.Point(115, 137)
         Me.Label3.Name = "Label3"
-        Me.Label3.Size = New System.Drawing.Size(32, 13)
+        Me.Label3.Size = New System.Drawing.Size(62, 13)
         Me.Label3.TabIndex = 5
-        Me.Label3.Text = "Знак"
+        Me.Label3.Text = "Имя блока"
         '
-        'ComboBox3
+        'CBox_deckriptionBlk
         '
-        Me.ComboBox3.FormattingEnabled = True
-        Me.ComboBox3.Location = New System.Drawing.Point(5, 176)
-        Me.ComboBox3.Name = "ComboBox3"
-        Me.ComboBox3.Size = New System.Drawing.Size(274, 21)
-        Me.ComboBox3.TabIndex = 4
+        Me.CBox_deckriptionBlk.FormattingEnabled = True
+        Me.CBox_deckriptionBlk.Location = New System.Drawing.Point(5, 153)
+        Me.CBox_deckriptionBlk.Name = "CBox_deckriptionBlk"
+        Me.CBox_deckriptionBlk.Size = New System.Drawing.Size(274, 21)
+        Me.CBox_deckriptionBlk.TabIndex = 4
         '
         'Label2
         '
@@ -128,13 +105,13 @@ Partial Class FormImportPoint
         Me.Label2.TabIndex = 3
         Me.Label2.Text = "Таблица"
         '
-        'ComboBox2
+        'CBox_tableZn
         '
-        Me.ComboBox2.FormattingEnabled = True
-        Me.ComboBox2.Location = New System.Drawing.Point(5, 108)
-        Me.ComboBox2.Name = "ComboBox2"
-        Me.ComboBox2.Size = New System.Drawing.Size(274, 21)
-        Me.ComboBox2.TabIndex = 2
+        Me.CBox_tableZn.FormattingEnabled = True
+        Me.CBox_tableZn.Location = New System.Drawing.Point(5, 108)
+        Me.CBox_tableZn.Name = "CBox_tableZn"
+        Me.CBox_tableZn.Size = New System.Drawing.Size(274, 21)
+        Me.CBox_tableZn.TabIndex = 2
         '
         'Label1
         '
@@ -145,102 +122,138 @@ Partial Class FormImportPoint
         Me.Label1.TabIndex = 1
         Me.Label1.Text = "Категория"
         '
-        'ComboBox1
+        'CBox_categoryZn
         '
-        Me.ComboBox1.FormattingEnabled = True
-        Me.ComboBox1.Location = New System.Drawing.Point(5, 70)
-        Me.ComboBox1.Name = "ComboBox1"
-        Me.ComboBox1.Size = New System.Drawing.Size(274, 21)
-        Me.ComboBox1.TabIndex = 0
+        Me.CBox_categoryZn.FormattingEnabled = True
+        Me.CBox_categoryZn.Location = New System.Drawing.Point(5, 70)
+        Me.CBox_categoryZn.Name = "CBox_categoryZn"
+        Me.CBox_categoryZn.Size = New System.Drawing.Size(274, 21)
+        Me.CBox_categoryZn.TabIndex = 0
         '
-        'Button1
+        'Btn_Cancel
         '
-        Me.Button1.Location = New System.Drawing.Point(2, 422)
-        Me.Button1.Name = "Button1"
-        Me.Button1.Size = New System.Drawing.Size(107, 22)
-        Me.Button1.TabIndex = 1
-        Me.Button1.Text = "Отмена"
-        Me.Button1.UseVisualStyleBackColor = True
+        Me.Btn_Cancel.Location = New System.Drawing.Point(2, 438)
+        Me.Btn_Cancel.Name = "Btn_Cancel"
+        Me.Btn_Cancel.Size = New System.Drawing.Size(107, 22)
+        Me.Btn_Cancel.TabIndex = 1
+        Me.Btn_Cancel.Text = "Отмена"
+        Me.Btn_Cancel.UseVisualStyleBackColor = True
         '
-        'Button2
+        'Btn_OK
         '
-        Me.Button2.Location = New System.Drawing.Point(192, 422)
-        Me.Button2.Name = "Button2"
-        Me.Button2.Size = New System.Drawing.Size(103, 22)
-        Me.Button2.TabIndex = 2
-        Me.Button2.Text = "ОК"
-        Me.Button2.UseVisualStyleBackColor = True
+        Me.Btn_OK.Location = New System.Drawing.Point(192, 438)
+        Me.Btn_OK.Name = "Btn_OK"
+        Me.Btn_OK.Size = New System.Drawing.Size(103, 22)
+        Me.Btn_OK.TabIndex = 2
+        Me.Btn_OK.Text = "ОК"
+        Me.Btn_OK.UseVisualStyleBackColor = True
         '
         'GroupBox2
         '
-        Me.GroupBox2.Controls.Add(Me.DataGridView1)
-        Me.GroupBox2.Controls.Add(Me.Button3)
-        Me.GroupBox2.Location = New System.Drawing.Point(2, 227)
+        Me.GroupBox2.Controls.Add(Me.RBtn_drawPline)
+        Me.GroupBox2.Controls.Add(Me.RBtn_insBlkAndPline)
+        Me.GroupBox2.Controls.Add(Me.DataGridView_Coordinates)
+        Me.GroupBox2.Controls.Add(Me.RBtn_insBlk)
+        Me.GroupBox2.Controls.Add(Me.Btn_selectFile)
+        Me.GroupBox2.Location = New System.Drawing.Point(2, 201)
         Me.GroupBox2.Name = "GroupBox2"
-        Me.GroupBox2.Size = New System.Drawing.Size(293, 190)
+        Me.GroupBox2.Size = New System.Drawing.Size(293, 231)
         Me.GroupBox2.TabIndex = 3
         Me.GroupBox2.TabStop = False
         Me.GroupBox2.Text = "GroupBox2"
         '
-        'DataGridView1
+        'DataGridView_Coordinates
         '
-        Me.DataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        Me.DataGridView1.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.Column1})
-        Me.DataGridView1.Location = New System.Drawing.Point(5, 42)
-        Me.DataGridView1.Name = "DataGridView1"
-        Me.DataGridView1.RowTemplate.Height = 25
-        Me.DataGridView1.Size = New System.Drawing.Size(282, 128)
-        Me.DataGridView1.TabIndex = 1
+        Me.DataGridView_Coordinates.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        Me.DataGridView_Coordinates.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.Column1})
+        Me.DataGridView_Coordinates.Location = New System.Drawing.Point(5, 89)
+        Me.DataGridView_Coordinates.Name = "DataGridView_Coordinates"
+        Me.DataGridView_Coordinates.RowTemplate.Height = 25
+        Me.DataGridView_Coordinates.Size = New System.Drawing.Size(282, 128)
+        Me.DataGridView_Coordinates.TabIndex = 1
         '
         'Column1
         '
         Me.Column1.HeaderText = "Column1"
         Me.Column1.Name = "Column1"
         '
-        'Button3
+        'Btn_selectFile
         '
-        Me.Button3.Location = New System.Drawing.Point(177, 16)
-        Me.Button3.Name = "Button3"
-        Me.Button3.Size = New System.Drawing.Size(101, 21)
-        Me.Button3.TabIndex = 0
-        Me.Button3.Text = "Выбрать файл"
-        Me.Button3.UseVisualStyleBackColor = True
+        Me.Btn_selectFile.Location = New System.Drawing.Point(177, 16)
+        Me.Btn_selectFile.Name = "Btn_selectFile"
+        Me.Btn_selectFile.Size = New System.Drawing.Size(101, 21)
+        Me.Btn_selectFile.TabIndex = 0
+        Me.Btn_selectFile.Text = "Выбрать файл"
+        Me.Btn_selectFile.UseVisualStyleBackColor = True
+        '
+        'RBtn_insBlkAndPline
+        '
+        Me.RBtn_insBlkAndPline.AutoSize = True
+        Me.RBtn_insBlkAndPline.Location = New System.Drawing.Point(10, 43)
+        Me.RBtn_insBlkAndPline.Name = "RBtn_insBlkAndPline"
+        Me.RBtn_insBlkAndPline.Size = New System.Drawing.Size(217, 17)
+        Me.RBtn_insBlkAndPline.TabIndex = 9
+        Me.RBtn_insBlkAndPline.Text = "Вставить блок и рисовать полилинию"
+        Me.RBtn_insBlkAndPline.UseVisualStyleBackColor = True
+        '
+        'RBtn_insBlk
+        '
+        Me.RBtn_insBlk.AutoSize = True
+        Me.RBtn_insBlk.Checked = True
+        Me.RBtn_insBlk.Location = New System.Drawing.Point(10, 20)
+        Me.RBtn_insBlk.Name = "RBtn_insBlk"
+        Me.RBtn_insBlk.Size = New System.Drawing.Size(143, 17)
+        Me.RBtn_insBlk.TabIndex = 8
+        Me.RBtn_insBlk.TabStop = True
+        Me.RBtn_insBlk.Text = "Вставить только блоки"
+        Me.RBtn_insBlk.UseVisualStyleBackColor = True
+        '
+        'RBtn_drawPline
+        '
+        Me.RBtn_drawPline.AutoSize = True
+        Me.RBtn_drawPline.Location = New System.Drawing.Point(10, 66)
+        Me.RBtn_drawPline.Name = "RBtn_drawPline"
+        Me.RBtn_drawPline.Size = New System.Drawing.Size(132, 17)
+        Me.RBtn_drawPline.TabIndex = 10
+        Me.RBtn_drawPline.Text = "Рисовать полилинию"
+        Me.RBtn_drawPline.UseVisualStyleBackColor = True
         '
         'FormImportPoint
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(307, 452)
+        Me.ClientSize = New System.Drawing.Size(307, 467)
         Me.Controls.Add(Me.GroupBox2)
-        Me.Controls.Add(Me.Button2)
-        Me.Controls.Add(Me.Button1)
+        Me.Controls.Add(Me.Btn_OK)
+        Me.Controls.Add(Me.Btn_Cancel)
         Me.Controls.Add(Me.GroupBox1)
         Me.Name = "FormImportPoint"
         Me.Text = "Импорт точек"
         Me.GroupBox1.ResumeLayout(False)
         Me.GroupBox1.PerformLayout()
         Me.GroupBox2.ResumeLayout(False)
-        CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.GroupBox2.PerformLayout()
+        CType(Me.DataGridView_Coordinates, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
 
     Friend WithEvents GroupBox1 As Windows.Forms.GroupBox
     Friend WithEvents Label3 As Windows.Forms.Label
-    Friend WithEvents ComboBox3 As Windows.Forms.ComboBox
+    Friend WithEvents CBox_deckriptionBlk As Windows.Forms.ComboBox
     Friend WithEvents Label2 As Windows.Forms.Label
-    Friend WithEvents ComboBox2 As Windows.Forms.ComboBox
+    Friend WithEvents CBox_tableZn As Windows.Forms.ComboBox
     Friend WithEvents Label1 As Windows.Forms.Label
-    Friend WithEvents ComboBox1 As Windows.Forms.ComboBox
-    Friend WithEvents Button1 As Windows.Forms.Button
-    Friend WithEvents Button2 As Windows.Forms.Button
+    Friend WithEvents CBox_categoryZn As Windows.Forms.ComboBox
+    Friend WithEvents Btn_Cancel As Windows.Forms.Button
+    Friend WithEvents Btn_OK As Windows.Forms.Button
     Friend WithEvents Label4 As Windows.Forms.Label
-    Friend WithEvents ComboBox4 As Windows.Forms.ComboBox
+    Friend WithEvents CBox_templateXML As Windows.Forms.ComboBox
     Friend WithEvents GroupBox2 As Windows.Forms.GroupBox
-    Friend WithEvents DataGridView1 As Windows.Forms.DataGridView
-    Friend WithEvents Button3 As Windows.Forms.Button
-    Friend WithEvents RadioButton2 As Windows.Forms.RadioButton
-    Friend WithEvents RadioButton1 As Windows.Forms.RadioButton
+    Friend WithEvents DataGridView_Coordinates As Windows.Forms.DataGridView
+    Friend WithEvents Btn_selectFile As Windows.Forms.Button
     Friend WithEvents Column1 As Windows.Forms.DataGridViewTextBoxColumn
-
+    Friend WithEvents RBtn_drawPline As Windows.Forms.RadioButton
+    Friend WithEvents RBtn_insBlkAndPline As Windows.Forms.RadioButton
+    Friend WithEvents RBtn_insBlk As Windows.Forms.RadioButton
 End Class

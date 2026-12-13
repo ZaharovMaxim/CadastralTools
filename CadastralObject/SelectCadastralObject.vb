@@ -3,7 +3,7 @@ Imports System.Linq
 Imports NetTopologySuite.Geometries
 
 Public Class SelectCadastralObject
-
+    Public Shared listNumber As List(Of String) = New List(Of String) From {"number", "conditionalNumber", "cad_number", "Reg_numb_border"}
     'получить объекта по имени PS
     Public Shared Function getCadastralObjectByTablePS(ByVal listCadastralObject As List(Of StructureElement)) As Dictionary(Of String, List(Of StructureElement))
         Dim result As New Dictionary(Of String, List(Of StructureElement))(StringComparer.OrdinalIgnoreCase)
@@ -63,7 +63,7 @@ Public Class SelectCadastralObject
     'получить объекта по типу объектов
     Public Shared Function getCadastralObjectByNumber(ByVal deskObject As String, ByVal dictCadastralObject As Dictionary(Of String, List(Of StructureElement))) As Dictionary(Of String, List(Of StructureElement))
         Dim result As New Dictionary(Of String, List(Of StructureElement))(StringComparer.OrdinalIgnoreCase)
-        Dim listNumber As List(Of String) = New List(Of String) From {"number", "conditionalNumber", "cad_number", "Reg_numb_border"}
+
         If dictCadastralObject Is Nothing Then
             Return result
         End If
@@ -128,8 +128,44 @@ Public Class SelectCadastralObject
         End If
         Return result
     End Function
-
-
+    'получить все объекты по GLOBALID
+    Public Shared Function getCadastralObjectByGlobalID(ByVal GlobalID As String, listCadastralObject As List(Of StructureElement)) As Dictionary(Of Integer, StructureElement)
+        Dim result As New Dictionary(Of Integer, StructureElement)
+        If listCadastralObject Is Nothing Then
+            Return result
+        End If
+        If GlobalID Is Nothing Then
+            Return result
+        End If
+        Dim errNumber As Integer = 10000000
+        For Each cadastralObject As StructureElement In listCadastralObject
+            If cadastralObject Is Nothing Then
+                Continue For
+            End If
+            Dim tempGlobalId As String = cadastralObject.IdStructure
+            If GlobalID Like tempGlobalId Then
+                Dim keyParam As String = cadastralObject.KeyParameter
+                For i As Integer = 0 To listNumber.Count - 1
+                    Dim nameField As String = listNumber(i)
+                    Dim valParametr As String = JsonValidator.GetValueFromJson(keyParam, nameField)
+                    If IsNothing(valParametr) = False Then
+                        Dim numberCounter As Integer = DataFormatting.GetNumberInParenthesis(valParametr)
+                        If numberCounter = 0 Then
+                            numberCounter = errNumber
+                            errNumber += 1
+                        End If
+                        If result.ContainsKey(numberCounter) = False Then
+                            result.Add(numberCounter, cadastralObject)
+                        End If
+                    End If
+                Next
+            End If
+        Next
+        If result.Count > 1 Then
+            result = result.OrderBy(Function(pair) pair.Key).ToDictionary(Function(pair) pair.Key, Function(pair) pair.Value)
+        End If
+        Return result
+    End Function
 
 
     'получить объекты по описанию с объединением внутренних контуров и островков
