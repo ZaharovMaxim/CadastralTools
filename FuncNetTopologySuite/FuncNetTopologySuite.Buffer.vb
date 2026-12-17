@@ -166,11 +166,28 @@ Partial Public Class FuncNetTopologySuite
 
     ' Для касания возвращает исходный объект, для полного покрытия — пустой список.
     Public Function SubtractBufferZone(source As Polygon, cutter As Polygon) As List(Of Polygon)
+        Return SubtractBufferZones(source, {cutter})
+    End Function
+
+    ' Перекрывающиеся вычитаемые области объединяем до расчёта разности.
+    ' Островки входят в геометрию каждого полигона. Непересекающиеся границы не меняют исходник.
+    Public Function SubtractBufferZones(source As Polygon, cutters As IEnumerable(Of Polygon)) As List(Of Polygon)
         CheckZone(source)
-        CheckZone(cutter)
-        If source.Disjoint(cutter) OrElse source.Touches(cutter) Then Return New List(Of Polygon) From {source}
-        Dim parts = GetPolygonsOutsidePoly1(cutter, source)
-        If parts.Count = 0 AndAlso Not cutter.Covers(source) Then
+        If cutters Is Nothing Then Throw New ArgumentNullException(NameOf(cutters))
+        Dim areas As New List(Of Polygon)
+        For Each cutter In cutters
+            CheckZone(cutter)
+            If source.EnvelopeInternal.Intersects(cutter.EnvelopeInternal) Then areas.Add(cutter)
+        Next
+        If areas.Count = 0 Then Return New List(Of Polygon) From {source}
+        Dim mask = UnionMultiplePolygons(areas)
+        If mask Is Nothing OrElse mask.IsEmpty OrElse Not mask.IsValid Then
+            Throw New InvalidOperationException("Не удалось объединить вычитаемые контуры.")
+        End If
+        If source.Disjoint(mask) OrElse source.Touches(mask) Then Return New List(Of Polygon) From {source}
+        Dim parts As New List(Of Polygon)
+        ExtractPolygons(source.Difference(mask), parts)
+        If parts.Count = 0 AndAlso Not mask.Covers(source) Then
             Throw New InvalidOperationException("Не удалось определить остаток зоны.")
         End If
         Return OrderZoneParts(source, parts)
@@ -247,20 +264,35 @@ Partial Public Class FuncNetTopologySuite
     End Function
 End Class
 
-' Значения PROJECT_ZONA и StructureElement формируются вместе до записи в DWG.
+' Расчёт реквизитов внешнего контура. Создание зоны и редактирование произвольной границы
+' используют одну нумерацию, но только для зоны применяются значения по умолчанию ЗОУИТ.
 Public Class BufferZoneData
     Public Const TableName As String = "PROJECT_ZONA"
     Public Const IslandTable As String = "CADASTRAL_OSTROV"
     Public ReadOnly Element As StructureElement
     Public ReadOnly Values As Dictionary(Of String, String)
+    Public ReadOnly PropertyTable As String
+    Public ReadOnly HasRecord As Boolean
 
     Public Sub New(original As StructureElement, properties As IDictionary(Of String, String))
-        Element = If(original, New StructureElement With {
-            .NameClassObject = StructureElement.classObject.TERRITORIAL_PLANNING,
-            .NameTypeObject = StructureElement.nameObject.ProjectSpecialZona,
-            .TypeGeometry = StructureElement.typeGeometryObject.polygon,
-            .TableObject = "ЗОУИТ"})
+        Me.New(original, properties, TableName)
+    End Sub
+
+    Public Sub New(original As StructureElement, properties As IDictionary(Of String, String), table As String)
+        HasRecord = original IsNot Nothing
+        PropertyTable = If(table, "")
+        Element = If(original, New StructureElement With {.TypeGeometry = StructureElement.typeGeometryObject.polygon, .TablePS = PropertyTable})
         Values = New Dictionary(Of String, String)(properties, StringComparer.OrdinalIgnoreCase)
+        If Not IsZone Then
+            If original Is Nothing Then Element.Description = ValueOr("LABEL", PropertyTable)
+            Return
+        End If
+
+        If original Is Nothing Then
+            Element.NameClassObject = StructureElement.classObject.TERRITORIAL_PLANNING
+            Element.NameTypeObject = StructureElement.nameObject.ProjectSpecialZona
+            Element.TableObject = "ЗОУИТ"
+        End If
         ' В старых чертежах часть полей могла сохраниться только в XRecord.
         Dim saved = JsonValidator.DeserializeJsonToDictionary(Element.KeyParameter)
         For Each field In {"ConditionalNumber", "Document", "Patronymic", "KeyParameter"}
@@ -271,54 +303,117 @@ Public Class BufferZoneData
         End If
         If original Is Nothing Then Element.Description = Values("LABEL")
         If Not Values.ContainsKey("NOTE") Then Values("NOTE") = If(Element.Note, "")
-        If Not Values.ContainsKey("GLOBALID") Then Values("GLOBALID") = If(Element.IdStructure, "")
+        If Not Values.ContainsKey(GroupField) Then Values(GroupField) = If(Element.IdStructure, "")
         If Not Values.ContainsKey("LOCALID") Then Values("LOCALID") = If(Element.IdElement, "")
-        If Not Values.ContainsKey("ConditionalNumber") OrElse String.IsNullOrWhiteSpace(Values("ConditionalNumber")) Then Values("ConditionalNumber") = "1"
+        If String.IsNullOrWhiteSpace(Number) Then Values("ConditionalNumber") = "1"
     End Sub
+
+    Private ReadOnly Property IsZone As Boolean
+        Get
+            Return String.Equals(PropertyTable, TableName, StringComparison.OrdinalIgnoreCase)
+        End Get
+    End Property
+
+    ' В одном из шаблонов PROJECT_ZONA глобальный идентификатор называется IDRNG.
+    ' В остальных таблицах IDRNG может ссылаться на родителя, его менять нельзя.
+    Public ReadOnly Property GroupField As String
+        Get
+            Return If(IsZone AndAlso Not Values.ContainsKey("GLOBALID") AndAlso Values.ContainsKey("IDRNG"), "IDRNG", "GLOBALID")
+        End Get
+    End Property
+
+    Private Function ValueOr(name As String, fallback As String) As String
+        Dim value As String = Nothing
+        Return If(Values.TryGetValue(name, value), If(value, ""), If(fallback, ""))
+    End Function
+
+    Public ReadOnly Property LocalId As String
+        Get
+            Dim value = ValueOr("LOCALID", "")
+            Return If(String.IsNullOrWhiteSpace(value), If(Element.IdElement, ""), value)
+        End Get
+    End Property
+
+    Public ReadOnly Property GroupId As String
+        Get
+            Return ValueOr(GroupField, ValueOr("IDRNG", Element.IdStructure))
+        End Get
+    End Property
+
+    Public ReadOnly Property Number As String
+        Get
+            Return ValueOr("ConditionalNumber", "")
+        End Get
+    End Property
 
     ' Номера невыбранных контуров группы остаются занятыми. Новые части получают номера после них.
     Public Function MakeParts(count As Integer, keepOriginal As Boolean, occupied As ISet(Of Integer)) As List(Of BufferZoneData)
         Dim result As New List(Of BufferZoneData)
         If count = 0 Then Return result
-        Dim number = Values("ConditionalNumber").Trim()
-        Dim baseNumber = System.Text.RegularExpressions.Regex.Replace(number, "\(\d+\)$", "").Trim()
-        If baseNumber.Length = 0 Then Throw New ArgumentException("Не задан условный номер зоны.")
+        Dim baseNumber = System.Text.RegularExpressions.Regex.Replace(Number.Trim(), "\(\d+\)$", "").Trim()
+        Dim numbered = baseNumber.Length > 0
+        If IsZone AndAlso Not numbered Then Throw New ArgumentException("Не задан условный номер зоны.")
         Dim grouped = count > 1 OrElse occupied.Count > 0
-        Dim groupId = If(grouped AndAlso keepOriginal, Values("GLOBALID"), "")
-        If grouped AndAlso String.IsNullOrWhiteSpace(groupId) Then groupId = Guid.NewGuid().ToString()
+        Dim group = GroupId
+        Dim parentLink = Not IsZone AndAlso Not Values.ContainsKey("GLOBALID") AndAlso Values.ContainsKey("IDRNG")
+        If Not parentLink AndAlso (numbered OrElse (Values.ContainsKey(GroupField) AndAlso (count > 1 OrElse Not keepOriginal))) Then
+            If Not grouped OrElse Not keepOriginal Then group = ""
+            If grouped AndAlso String.IsNullOrWhiteSpace(group) Then group = Guid.NewGuid().ToString()
+        End If
         Dim lastSuffix = If(occupied.Count = 0, 0, occupied.Max())
         For index As Integer = 0 To count - 1
             Dim fields As New Dictionary(Of String, String)(Values, StringComparer.OrdinalIgnoreCase)
-            Dim localId = If(index = 0 AndAlso keepOriginal, Values("LOCALID"), "")
-            If String.IsNullOrWhiteSpace(localId) Then localId = Guid.NewGuid().ToString()
-            fields("LOCALID") = localId
-            fields("GLOBALID") = groupId
-            fields("ConditionalNumber") = baseNumber
-            If grouped Then
-                Dim suffix = If(index = 0 AndAlso occupied.Count > 0, DataFormatting.GetNumberInParenthesis(number), 0)
-                If suffix <= 0 OrElse occupied.Contains(suffix) Then suffix = lastSuffix + 1
-                lastSuffix = Math.Max(lastSuffix, suffix)
-                occupied.Add(suffix)
-                fields("ConditionalNumber") = baseNumber & "(" & suffix.ToString() & ")"
+            Dim local = If(index = 0 AndAlso keepOriginal, LocalId, "")
+            If String.IsNullOrWhiteSpace(local) Then local = Guid.NewGuid().ToString()
+            If fields.ContainsKey("LOCALID") Then fields("LOCALID") = local
+            If fields.ContainsKey(GroupField) Then fields(GroupField) = group
+            If numbered Then
+                fields("ConditionalNumber") = baseNumber
+                If grouped Then
+                    Dim suffix = If(index = 0 AndAlso occupied.Count > 0, DataFormatting.GetNumberInParenthesis(Number), 0)
+                    If suffix <= 0 OrElse occupied.Contains(suffix) Then suffix = lastSuffix + 1
+                    lastSuffix = Math.Max(lastSuffix, suffix)
+                    occupied.Add(suffix)
+                    fields("ConditionalNumber") = baseNumber & "(" & suffix.ToString() & ")"
+                End If
             End If
-            Dim parameters = JsonValidator.DeserializeJsonToDictionary(Element.KeyParameter)
-            For Each pair In fields
-                Select Case pair.Key.ToUpperInvariant()
-                    Case "LABEL", "GLOBALID", "LOCALID", "NOTE", "IDRNG"
-                        parameters.Remove(pair.Key)
-                    Case Else
-                        parameters(pair.Key) = pair.Value
-                End Select
-            Next
             Dim data As New StructureElement With {
                 .NameClassObject = Element.NameClassObject, .NameTypeObject = Element.NameTypeObject,
-                .TableObject = Element.TableObject, .TablePS = TableName, .TypeGeometry = StructureElement.typeGeometryObject.polygon,
-                .Label = fields("LABEL"), .Description = If(Element.Description, fields("LABEL")), .Note = fields("NOTE"),
-                .IdStructure = groupId, .IdElement = localId,
-                .KeyParameter = Newtonsoft.Json.JsonConvert.SerializeObject(parameters)}
-            result.Add(New BufferZoneData(data, fields))
+                .TableObject = Element.TableObject, .TablePS = PropertyTable, .TypeGeometry = StructureElement.typeGeometryObject.polygon,
+                .Label = ValueOr("LABEL", Element.Label), .Description = Element.Description, .Note = ValueOr("NOTE", Element.Note),
+                .IdStructure = group, .IdElement = local, .KeyParameter = PartParameters(fields)}
+            result.Add(New BufferZoneData(data, fields, PropertyTable))
         Next
         Return result
+    End Function
+
+    Private Function PartParameters(fields As Dictionary(Of String, String)) As String
+        ' Произвольный текст в старых записях нельзя подменять пустым JSON.
+        Dim parameters As New Dictionary(Of String, Newtonsoft.Json.Linq.JToken)(StringComparer.OrdinalIgnoreCase)
+        If Not String.IsNullOrWhiteSpace(Element.KeyParameter) Then
+            Try
+                Using reader As New Newtonsoft.Json.JsonTextReader(New IO.StringReader(Element.KeyParameter)) With {
+                    .DateParseHandling = Newtonsoft.Json.DateParseHandling.None}
+                    For Each prop In Newtonsoft.Json.Linq.JObject.Load(reader).Properties()
+                        If Not IsServiceField(prop.Name) Then parameters(prop.Name) = prop.Value
+                    Next
+                End Using
+            Catch ex As Newtonsoft.Json.JsonException
+                If Not IsZone Then Return Element.KeyParameter
+            End Try
+        End If
+        For Each pair In fields
+            If Not IsServiceField(pair.Key) Then parameters(pair.Key) = New Newtonsoft.Json.Linq.JValue(pair.Value)
+        Next
+        Return Newtonsoft.Json.JsonConvert.SerializeObject(parameters)
+    End Function
+
+    Private Shared Function IsServiceField(name As String) As Boolean
+        Select Case name.ToUpperInvariant()
+            Case "LABEL", "GLOBALID", "LOCALID", "NOTE", "IDRNG"
+                Return True
+        End Select
+        Return False
     End Function
 
     Public Function IslandProperties(index As Integer) As Dictionary(Of String, String)
@@ -326,7 +421,7 @@ Public Class BufferZoneData
             {"LABEL", "Внутренний островок"},
             {"ConditionalNumber", index.ToString()},
             {"ParentNameType", StructureElement.GetEnumNameByValue(GetType(StructureElement.nameObject), Element.NameTypeObject)},
-            {"ParentNumber", Values("ConditionalNumber")},
+            {"ParentNumber", Number},
             {"IDKOUNTER", Element.IdElement},
             {"LOCALID", Guid.NewGuid().ToString()}}
     End Function
