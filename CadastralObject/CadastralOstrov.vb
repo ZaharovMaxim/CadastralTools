@@ -1,7 +1,7 @@
 ﻿Imports CadastralTools.StructureElement
 
 Public Class CadastralOstrov
-    Public Shared Function getProjectOstrovXData(ByVal parentObject As StructureElement, ByVal number As String, ByVal arrayProperties As String(,)) As StructureElement
+    Public Shared Function getProjectOstrovXData(ByVal parentObject As StructureElement, ByVal number As String) As StructureElement
         Dim dataProjectOstrov As StructureElement = New StructureElement
         dataProjectOstrov.Label = parentObject.Label
         dataProjectOstrov.NameClassObject = parentObject.NameClassObject
@@ -12,42 +12,9 @@ Public Class CadastralOstrov
         dataProjectOstrov.IdStructure = parentObject.IdElement
         dataProjectOstrov.IdElement = Guid.NewGuid.ToString
         dataProjectOstrov.TablePS = "CADASTRAL_OSTROV"
-        Dim keyParam As String = parentObject.KeyParameter
-        Dim conditionalParentParcel As String = JsonValidator.GetValueFromJson(keyParam, "ConditionalNumber")
         Dim result As New Dictionary(Of String, String)
-        If arrayProperties.Length > 0 Then
-            For i As Integer = 0 To arrayProperties.GetUpperBound(1)
-                Dim nameField As String = arrayProperties(0, i)
-                If IsNothing(nameField) = False Then
-                    If nameField.Trim.Length > 0 Then
-                        Select Case nameField
-                            Case "LABEL"
-                                result.Add(nameField, arrayProperties(4, i))
-                            Case "ConditionalNumber"
-                                result.Add(nameField, number)
-                            Case "ParentNameType"
-                                result.Add(nameField, parentObject.NameTypeObject)
-                            Case "ParentNumber"
-                                result.Add(nameField, conditionalParentParcel)
-                            Case "IDKOUNTER"
-                                result.Add(nameField, parentObject.IdElement)
-                        End Select
-                    End If
-                End If
-            Next i
-        End If
-        If result.ContainsKey("ParentNameType") = False Then
-            result.Item("ParentNameType") = parentObject.Description
-        End If
-        If result.ContainsKey("ParentNumber") = False Then
-            result.Item("ParentNumber") = conditionalParentParcel
-        End If
-        If result.ContainsKey("IDKOUNTER") = False Then
-            result.Item("IDKOUNTER") = parentObject.IdElement
-        End If
-        If result.ContainsKey("ConditionalNumber") = False Then
-            result.Item("ConditionalNumber") = number
-        End If
+        result.Add("ConditionalNumber", number)
+        result.Add("ParentNameType", parentObject.Description)
         Dim keyParameter As String = JsonValidator.convertDictionaryToJson(result)
         dataProjectOstrov.KeyParameter = keyParameter
         Return dataProjectOstrov

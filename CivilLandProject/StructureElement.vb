@@ -98,90 +98,41 @@ Public Class StructureElement
         <Description("Внутренний островок")> ProjectOstrov = 501
         'сетчатое ограждение
         <Description("Сетчатое ограждение")> FenceRoad = 502
-
-
-
-        '<Description("Водопровод общего назначения")> ProjectWaterLine_General = 200
-        '<Description("Водопровод хозяйственно-питьевой")> ProjectWaterLine_Drinking = 201
-        '<Description("Водопровод производственный")> ProjectWaterLine_Industrial = 202
-        '<Description("Водопровод противопожарный")> ProjectWaterLine_Fire = 203
-
-        '' ГАЗОПРОВОД
-        '<Description("Газопровод общего назначения")> ProjectGasLine_General = 210
-        '<Description("Газопровод низкого давления до 0.005 МПа")> ProjectGasLine_Low = 211
-        '<Description("Газопровод среднего давления 0.005 до 0.3 МПа")> ProjectGasLine_Medium = 212
-        '<Description("Газопровод высокого давления 0.3 до 0.6 МПа")> ProjectGasLine_High_1 = 213
-        '<Description("Газопровод высокого давления 0.6 до 1.2 МПа")> ProjectGasLine_High_2 = 214
-        '<Description("Магистральный газопровод")> ProjectGasLine_Main = 215
-        '<Description("Промысловый газопровод")> ProjectGasLine_Field = 216
-
-        '' КАНАЛИЗАЦИЯ
-        '<Description("Канализация сточных вод общего назначения")> ProjectSewage_General = 220
-        '<Description("Канализация сточных вод бытовая")> ProjectSewage_Domestic = 221
-        '<Description("Канализация сточных вод дождевая")> ProjectSewage_Rain = 222
-        '<Description("Канализация сточных вод производственная")> ProjectSewage_Industrial = 223
-        '<Description("Канализация сточных вод напорная")> ProjectSewage_Pressure = 224
-        '<Description("Канализация сточных вод напорная бытовая")> ProjectSewage_PressureDomestic = 225
-        '<Description("Канализация сточных вод напорная ливневая")> ProjectSewage_PressureRain = 226
-        '<Description("Канализация сточных вод напорная производственная")> ProjectSewage_PressureIndustrial = 227
-        '<Description("Канализация сточных вод (очищенные стоки)")> ProjectSewage_Treated = 228
-        '<Description("Канализация сточных вод (выпуск на рельеф)")> ProjectSewage_Relief = 229
-
-        '' ТЕПЛОСЕТЬ
-        '<Description("Теплосеть общего назначения")> ProjectHeatNetwork_General = 240
-        '<Description("Теплосеть (прямая линия)")> ProjectHeatNetwork_Supply = 241
-        '<Description("Теплосеть (обратная линия)")> ProjectHeatNetwork_Return = 242
-
-        '' СВЯЗЬ (КАБЕЛЬНАЯ)
-        '<Description("Кабельная канализация связи")> ProjectCommunication_Duct = 250
-        '<Description("Кабель связи в грунте")> ProjectCommunication_DirectBurial = 251
-        '<Description("Воздушная линия связи")> ProjectCommunication_Aerial = 252
-        '<Description("Волновод")> ProjectCommunication_Waveguide = 253
-
-        '' ЭЛЕКТРОСНАБЖЕНИЕ
-        '<Description("Электрокабель подземный общего назначения")> ProjectPowerCable_General = 260
-        '<Description("Электрокабель подземный напряжением менее 1кВ")> ProjectPowerCable_Low = 261
-        '<Description("Электрокабель подземный напряжением 1-35кВ")> ProjectPowerCable_Medium = 262
-        '<Description("Электрокабель подземный напряжением более 35кВ")> ProjectPowerCable_High = 263
-        '<Description("Воздушная линия электропередач")> ProjectPowerLine_Aerial = 264
-        '<Description("Кабельная линия наружного освещения")> ProjectPowerLine_OutdoorLighting = 265
-
         <Description("Поворотная точка границы")> ProjectPoint = 600
-
-        '<Description("Защитный футляр")> ProjectProtective = 280
-
     End Enum
-    Private _label As String
-    Private _class As classObject
-    Private _geometry As typeGeometryObject
-    Private _name As nameObject
-    Private _tableObject As String
-    Private _description As String
-    Private _keyParameter As String
-    Private _tablePS As String
-    Private _idStructure As String
-    Private _idElement As String
-    Private _note As String
-    Private _idObject As String
-    Private _handleSource As String = String.Empty
+    Private _label As String                 'описание класса объекта
+    Private _class As classObject            'класс объекта (перечисление) 
+    Private _tableObject As String           'имя таблицы условных знаков объектов
+    Private _geometry As typeGeometryObject  'тип геометрии примитива 
+    Private _name As nameObject              'имя объекта (перечисление)
+    Private _description As String           'описание объекта
+    Private _keyParameter As String          'характеристики объекта
+    Private _tablePS As String               'имя таблицы свойств
+    Private _idStructure As String           'идентификатор родительского объекта
+    Private _idElement As String             'идентификатор объекта
+    Private _note As String                  'примечание
+    Private _idObject As String              'Handle объекта
+    Private _pathDataBase As String          'абсолютный путь к чертежу
     ' Конструктор по умолчанию
     Public Sub New()
         _label = String.Empty
         _class = classObject.OtherElement
+        _tableObject = ""
         _geometry = typeGeometryObject.none
         _name = nameObject.OtherObject
-        _tableObject = ""
         _description = "Иной объект"
         _keyParameter = String.Empty
+        _tableObject = "OBJECT"
         _idStructure = String.Empty
         _idElement = String.Empty
         _note = String.Empty
         _idObject = String.Empty
+        _pathDataBase = String.Empty
     End Sub
 
     ' Конструктор с параметрами
     Public Sub New(label As String, ClassObject As classObject, TypeGeometry As typeGeometryObject, Name As nameObject, TableObject As String, description As String, keyParameter As String, tablePS As String,
-                   IdStructure As String, idElement As String, note As String, idObject As String)
+                   IdStructure As String, idElement As String, note As String, idObject As String, PathDataBase As String)
         _label = label
         _class = ClassObject
         _geometry = TypeGeometry
@@ -194,11 +145,12 @@ Public Class StructureElement
         _idElement = idElement
         _note = note
         _idObject = idObject
+        _pathDataBase = PathDataBase
     End Sub
     ' Свойство label
-    <Description("Категория объекта")>
+    <Description("Описание класса объекта")>
     <Category("Свойства")>
-    <DisplayName("Категория объекта")>
+    <DisplayName("Описание класса объекта")>
     Public Property Label As String
         Get
             Return _label
@@ -219,7 +171,19 @@ Public Class StructureElement
             _class = value
         End Set
     End Property
-    ' Свойство classObject
+    ' Свойство TableObject
+    <Description("Имя таблицы условных обозначений")>
+    <Category("Свойства")>
+    <DisplayName("Имя таблицы усл.знаков")>
+    Public Property TableObject As String
+        Get
+            Return _tableObject
+        End Get
+        Set(value As String)
+            _tableObject = value
+        End Set
+    End Property
+    ' Свойство TypeGeometry
     <Description("Тип геометрии объекта")>
     <Category("Свойства")>
     <DisplayName("Тип геометрии")>
@@ -231,7 +195,7 @@ Public Class StructureElement
             _geometry = value
         End Set
     End Property
-    ' Свойство Name
+    'Свойство Name
     <Description("Имя объекта")>
     <Category("Свойства")>
     <DisplayName("Имя объекта")>
@@ -243,21 +207,7 @@ Public Class StructureElement
             _name = value
         End Set
     End Property
-
-    ' Свойство Description (бывшее desk)
-    <Description("Имя таблицы условных обозначений")>
-    <Category("Свойства")>
-    <DisplayName("Имя таблицы")>
-    Public Property TableObject As String
-        Get
-            Return _tableObject
-        End Get
-        Set(value As String)
-            _tableObject = value
-        End Set
-    End Property
-
-    ' Свойство Description (бывшее desk)
+    ' Свойство Description
     <Description("Описание объекта")>
     <Category("Свойства")>
     <DisplayName("Описание объекта")>
@@ -269,7 +219,6 @@ Public Class StructureElement
             _description = value
         End Set
     End Property
-
     ' Свойство KeyParameter
     <Description("Свойства объекта")>
     <Category("Свойства")>
@@ -294,7 +243,7 @@ Public Class StructureElement
             _tablePS = value
         End Set
     End Property
-    ' Свойство IdBridge
+    ' Свойство IdStructure
     <Description("ID Родительского объекта")>
     <Category("Свойства")>
     <DisplayName("Глобальный идентификатор")>
@@ -306,7 +255,6 @@ Public Class StructureElement
             _idStructure = value
         End Set
     End Property
-
     ' Свойство IdElement
     <Description("ID объекта")>
     <Category("Свойства")>
@@ -319,7 +267,6 @@ Public Class StructureElement
             _idElement = value
         End Set
     End Property
-
     ' Свойство Note
     <Description("Описание")>
     <Category("Свойства")>
@@ -332,8 +279,10 @@ Public Class StructureElement
             _note = value
         End Set
     End Property
-
     ' Свойство IdObject
+    <Description("Handle примитива")>
+    <Category("Свойства")>
+    <DisplayName("Handle")>
     Public Property IdObject As String
         Get
             Return _idObject
@@ -343,14 +292,15 @@ Public Class StructureElement
         End Set
     End Property
 
-    ' Handle исходного примитива CAD (заполняется платформенным проектом при создании геометрии,
-    ' в памяти; в XRecords не сохраняется). Используется для экспорта объекта в отдельный DWG
-    Public Property HandleSource As String
+    <Description("Абсолютный путь к чертежу")>
+    <Category("Свойства")>
+    <DisplayName("Полное имя БД")>
+    Public Property PathDataBase As String
         Get
-            Return _handleSource
+            Return _pathDataBase
         End Get
         Set(value As String)
-            _handleSource = value
+            _pathDataBase = value
         End Set
     End Property
 

@@ -244,6 +244,32 @@ Public Class MathFunction
         End Try
     End Function
     '===================================================================================================
+    'функция перенумеровывает словарь
+    ''' <summary>
+    ''' Перенумеровывает ключи словаря, начиная с заданного номера.
+    ''' Работает с любым типом значения.
+    ''' Порядок обхода — по возрастанию старых ключей.
+    ''' </summary>
+    ''' <typeparam name="TValue">Тип значения словаря.</typeparam>
+    ''' <param name="source">Исходный словарь.</param>
+    ''' <param name="startNumber">Начальный номер (по умолчанию 1).</param>
+    ''' <returns>Новый словарь с ключами startNumber, startNumber+1, ...</returns>
+    Public Shared Function RenumberDictionary(Of TValue)(ByVal source As Dictionary(Of Integer, TValue), Optional ByVal startNumber As Integer = 1) As Dictionary(Of Integer, TValue)
+        Dim result As New Dictionary(Of Integer, TValue)()
+        If source Is Nothing OrElse source.Count = 0 Then
+            Return result
+        End If
+        Dim number As Integer = startNumber
+        For Each kvp As KeyValuePair(Of Integer, TValue) In source.OrderBy(Function(k) k.Key)
+            result.Add(number, kvp.Value)
+            number += 1
+        Next
+        Return result
+    End Function
+
+
+
+    '===================================================================================================
     'функция вычисляет точку пересечения двух отрезков
     Public Shared Function FuncIntersectLines(ByVal Pt1 As Point, ByVal Pt2 As Point, ByVal Pt3 As Point, ByVal pt4 As Point, ByRef InPoint As Point) As Boolean
         FuncIntersectLines = False

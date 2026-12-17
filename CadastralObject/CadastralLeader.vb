@@ -80,6 +80,28 @@ Public Class CadastralLeader
     End Function
     '===============================================================================================================================
     'получить выноски, привязанные к родительскому объекту
+    Public Shared Function getCadastralLeader(ByVal parentObject As StructureElement, ByVal listCadastralObject As List(Of StructureElement)) As List(Of StructureElement)
+        Dim result As New List(Of StructureElement)
+        If IsNothing(parentObject) Then Return result
+        If parentObject.IdElement.Trim.Length = 0 Then Return result
+        If IsNothing(listCadastralObject) Then Return result
+        Dim idParent As String = parentObject.IdElement
+        For Each dataLeader As StructureElement In listCadastralObject
+            If IsNothing(dataLeader) = False Then
+                If dataLeader.TypeGeometry = typeGeometryObject.leader Then
+                    Dim idLeader As String = dataLeader.IdStructure
+                    If idLeader Like idParent Then
+                        result.Add(dataLeader)
+                        Exit For
+                    End If
+                End If
+            End If
+        Next
+        Return result
+    End Function
+
+    '===============================================================================================================================
+    'получить выноски, привязанные к родительскому объекту
     Public Shared Function getLeader(ByVal parentObject As StructureElement, ByVal dictLeader As Dictionary(Of String, StructureElement)) As List(Of StructureElement)
         Dim result As New List(Of StructureElement)
         If IsNothing(parentObject) = False Then

@@ -166,7 +166,67 @@ Public Class SelectCadastralObject
         End If
         Return result
     End Function
-
+    'получить все контура объекта по его номеру
+    Public Shared Function getCountersCadastralObjectByNumber(ByVal numberObject As String, ByVal deskObject As String, listCadastralObject As List(Of StructureElement)) As Dictionary(Of Integer, StructureElement)
+        Dim result As New Dictionary(Of Integer, StructureElement)
+        If listCadastralObject Is Nothing Then
+            Return result
+        End If
+        If numberObject <= 0 Then
+            Return result
+        End If
+        If IsNothing(deskObject) = True Then
+            Return result
+        ElseIf deskObject.Trim.Length = 0 Then
+            Return result
+        Else
+            deskObject = deskObject.Trim
+        End If
+        Dim errNumber As Integer = 10000000
+        For Each cadastralObject As StructureElement In listCadastralObject
+            If cadastralObject Is Nothing Then
+                Continue For
+            End If
+            Dim tempDeskObject As String = cadastralObject.Description
+            If IsNothing(tempDeskObject) = True Then Continue For
+            If tempDeskObject.Trim.Length = 0 Then
+                Continue For
+            Else
+                tempDeskObject = tempDeskObject.Trim
+            End If
+            If tempDeskObject Like deskObject Then
+                Dim keyParam As String = cadastralObject.KeyParameter
+                If IsNothing(keyParam) = True Then Continue For
+                For i As Integer = 0 To listNumber.Count - 1
+                    Dim nameField As String = listNumber(i)
+                    Dim valParametr As String = JsonValidator.GetValueFromJson(keyParam, nameField)
+                    If IsNothing(valParametr) = False Then
+                        Dim tempNumberObject As Integer = DataFormatting.GetNumberBeforeParenthesis(valParametr)
+                        Dim numberCounter As Integer = 0
+                        If tempNumberObject = numberObject Then
+                            numberCounter = DataFormatting.GetNumberInParenthesis(valParametr)
+                            If numberCounter = 0 And result.Count > 0 Then
+                                numberCounter = errNumber
+                                errNumber += 1
+                            End If
+                        End If
+                        Do
+                            If result.ContainsKey(numberCounter) = False Then
+                                result.Add(numberCounter, cadastralObject)
+                                Exit Do
+                            Else
+                                errNumber += 1
+                            End If
+                        Loop
+                    End If
+                Next
+            End If
+        Next
+        If result.Count > 1 Then
+            result = result.OrderBy(Function(pair) pair.Key).ToDictionary(Function(pair) pair.Key, Function(pair) pair.Value)
+        End If
+        Return result
+    End Function
 
     'получить объекты по описанию с объединением внутренних контуров и островков
     Public Shared Function getCadastralObjectByDesk(ByVal dictCadastralObject As Dictionary(Of String, List(Of Geometry)), ByVal deskCadastralObject As String, Optional listRing As List(Of Geometry) = Nothing) As Dictionary(Of String, List(Of Geometry))
@@ -219,10 +279,10 @@ Public Class SelectCadastralObject
                                         If IsNothing(sourcePolygon) = False Then
                                             sourceChanged = True
                                             'handle вложенного контура (для экспорта в отдельный DWG)
-                                            If IsNothing(dataDestPolygon.HandleSource) = False Then
-                                                If dataDestPolygon.HandleSource.Trim.Length > 0 Then
-                                                    If dataSourcePolygon.ListHandleIslands.Contains(dataDestPolygon.HandleSource) = False Then
-                                                        dataSourcePolygon.ListHandleIslands.Add(dataDestPolygon.HandleSource)
+                                            If IsNothing(dataDestPolygon.IdObject) = False Then
+                                                If dataDestPolygon.IdObject.Trim.Length > 0 Then
+                                                    If dataSourcePolygon.ListHandleIslands.Contains(dataDestPolygon.IdObject) = False Then
+                                                        dataSourcePolygon.ListHandleIslands.Add(dataDestPolygon.IdObject)
                                                     End If
                                                 End If
                                             End If
@@ -272,10 +332,10 @@ Public Class SelectCadastralObject
                                             If IsNothing(sourcePolygon) = False Then
                                                 sourceChanged = True
                                                 'handle внутреннего островка (для экспорта в отдельный DWG)
-                                                If IsNothing(userRing.HandleSource) = False Then
-                                                    If userRing.HandleSource.Trim.Length > 0 Then
-                                                        If userPolygon.ListHandleIslands.Contains(userRing.HandleSource) = False Then
-                                                            userPolygon.ListHandleIslands.Add(userRing.HandleSource)
+                                                If IsNothing(userRing.IdObject) = False Then
+                                                    If userRing.IdObject.Trim.Length > 0 Then
+                                                        If userPolygon.ListHandleIslands.Contains(userRing.IdObject) = False Then
+                                                            userPolygon.ListHandleIslands.Add(userRing.IdObject)
                                                         End If
                                                     End If
                                                 End If

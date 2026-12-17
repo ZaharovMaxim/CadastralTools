@@ -159,7 +159,7 @@ Public Class CatalogCoordinates
                 'handle исходного примитива контура (для экспорта объекта в отдельный DWG)
                 Dim dataCounter As StructureElement = TryCast(tempCounter.UserData, StructureElement)
                 If IsNothing(dataCounter) = False Then
-                    Dim handleSource As String = dataCounter.HandleSource
+                    Dim handleSource As String = dataCounter.IdObject
                     If IsNothing(handleSource) = False Then
                         If handleSource.Trim.Length > 0 Then
                             If objCatalog.ListHandles.Contains(handleSource) = False Then
