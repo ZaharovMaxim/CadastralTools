@@ -470,29 +470,50 @@ Public Class MathFunction
     End Function
     '====================================================================================================
     'функция вычисляет площадь полигона по коллекции точек
-    Public Shared Function FuncSQRTPolyline(ByVal pt3dCollection As Polygon, Optional RoundVertZn As Integer = 2, Optional RoundAreatZn As Integer = 0) As Double
-        FuncSQRTPolyline = 0
-        Dim X1 As Double = 0
-        Dim Y1 As Double = 0
-        Dim X2 As Double = 0
-        Dim Y2 As Double = 0
-        Dim PSqr As Double = 0
-        If pt3dCollection.Coordinates.Count > 2 Then
-            Dim Xish As Double = Math.Round(pt3dCollection.Coordinates(0).X, RoundVertZn)
-            Dim Yish As Double = Math.Round(pt3dCollection.Coordinates(0).Y, RoundVertZn)
-            For i As Integer = 0 To pt3dCollection.Coordinates.Count - 2
-                X1 = Math.Round(pt3dCollection.Coordinates(i).X, RoundVertZn)
-                Y1 = Math.Round(pt3dCollection.Coordinates(i).Y, RoundVertZn)
-                X2 = Math.Round(pt3dCollection.Coordinates(i + 1).X, RoundVertZn)
-                Y2 = Math.Round(pt3dCollection.Coordinates(i + 1).Y, RoundVertZn)
-                PSqr = PSqr + (Y1 + Y2) * (X1 - X2)
+    Public Shared Function getAreaPolygon(ByVal pt3dCollection As Polygon, Optional RoundVertZn As Integer = 2, Optional RoundAreatZn As Integer = 0) As Double
+        Dim result As Double = 0
+        Try
+            If IsNothing(pt3dCollection) Then Return 0
+            If pt3dCollection.IsEmpty Then Return 0
+
+            'площадь внешнего кольца минус площади внутренних колец (островков)
+            Dim exteriorArea As Double = RingAreaByCoordinates(pt3dCollection.Shell.Coordinates, RoundVertZn)
+            Dim interiorArea As Double = 0
+            For Each hole As LineString In pt3dCollection.Holes
+                interiorArea += RingAreaByCoordinates(hole.Coordinates, RoundVertZn)
             Next
-            If Not (Xish = pt3dCollection.Coordinates(pt3dCollection.Coordinates.Count - 1).X And Yish = pt3dCollection.Coordinates(pt3dCollection.Coordinates.Count - 1).Y) Then
-                PSqr = PSqr + (Y2 + Yish) * (X2 - Xish)
-            End If
-            PSqr = Math.Abs(PSqr)
-            FuncSQRTPolyline = Math.Round(PSqr / 2, RoundAreatZn)
+            result = Math.Round(Math.Abs(exteriorArea - interiorArea), RoundAreatZn)
+        Catch ex As Exception
+            result = 0
+        End Try
+        Return result
+    End Function
+    '====================================================================================================
+    'вспомогательная функция: площадь одного замкнутого кольца по формуле шнуровки с округлением вершин
+    Private Shared Function RingAreaByCoordinates(ByVal coords As Coordinate(), ByVal RoundVertZn As Integer) As Double
+        RingAreaByCoordinates = 0
+        If IsNothing(coords) Then Return 0
+        If coords.Length < 3 Then Return 0
+
+        Dim psqr As Double = 0
+        Dim x1, y1, x2, y2 As Double
+        For i As Integer = 0 To coords.Length - 2
+            x1 = Math.Round(coords(i).X, RoundVertZn)
+            y1 = Math.Round(coords(i).Y, RoundVertZn)
+            x2 = Math.Round(coords(i + 1).X, RoundVertZn)
+            y2 = Math.Round(coords(i + 1).Y, RoundVertZn)
+            psqr += (y1 + y2) * (x1 - x2)
+        Next
+        'замыкающий сегмент добавляем только если кольцо разомкнуто
+        '(округление симметричное с обеих сторон сравнения)
+        Dim xFirst As Double = Math.Round(coords(0).X, RoundVertZn)
+        Dim yFirst As Double = Math.Round(coords(0).Y, RoundVertZn)
+        Dim xLast As Double = Math.Round(coords(coords.Length - 1).X, RoundVertZn)
+        Dim yLast As Double = Math.Round(coords(coords.Length - 1).Y, RoundVertZn)
+        If xFirst <> xLast OrElse yFirst <> yLast Then
+            psqr += (yLast + yFirst) * (xLast - xFirst)
         End If
+        RingAreaByCoordinates = Math.Abs(psqr) / 2
     End Function
     '====================================================================================================
     'функция преобразут форматирует число с нужным количеством знаков после запятой

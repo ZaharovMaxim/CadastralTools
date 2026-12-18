@@ -108,6 +108,39 @@ Public Class DataFormatting
             Return Nothing
         End Try
     End Function
+    ''' <summary>
+    ''' Извлекает все имена между &lt;...&gt; из строки.
+    ''' Поддерживает как реальные символы &lt; &gt;, так и XML-экранированные &amp;lt; &amp;gt;.
+    ''' Возвращает список имён (без угловых скобок). Если ничего не найдено — пустой список.
+    ''' </summary>
+    ''' <param name="input">Строка для поиска (например, значение атрибута Note из XML)</param>
+    ''' <returns>Список имён между &lt;...&gt;</returns>
+    Public Shared Function ExtractNamesInAngleBrackets(input As String) As List(Of String)
+        Dim result As New List(Of String)()
+
+        If String.IsNullOrEmpty(input) Then
+            Return result
+        End If
+
+        ' Нормализуем: экранированные &lt; &gt; → реальные < >
+        Dim normalized As String = input _
+        .Replace("&lt;", "<") _
+        .Replace("&gt;", ">")
+
+        ' Ищем все вхождения <...>
+        Dim regex As New System.Text.RegularExpressions.Regex("<([^<>]+)>")
+        Dim matches As System.Text.RegularExpressions.MatchCollection = regex.Matches(normalized)
+
+        For Each m As System.Text.RegularExpressions.Match In matches
+            Dim name As String = m.Groups(1).Value.Trim()
+            If name.Length > 0 Then
+                result.Add(name)
+            End If
+        Next
+
+        Return result
+    End Function
+
     'замена значений в словаре на основе другого словаря, при условии что ключи совпадают
     Public Shared Function ReplaceDictionaryValues(ByRef dictionarySourceProperties As Dictionary(Of String, String), ByVal dictionaryDestProperties As Dictionary(Of String, Object)) As Boolean
         If IsNothing(dictionarySourceProperties) = True Then Return False
@@ -183,7 +216,7 @@ Public Class DataFormatting
             Return False
         End Try
     End Function
-    'функция пормирует строку для выноски
+    'функция формирует строку для выноски
     Public Shared Function getTextLeader(ByVal templateString As String, ByVal dictDataLeader As Dictionary(Of String, String), Optional ByRef mask As String = "") As String
         Dim result As String = ""
         If IsNothing(templateString) = False Then

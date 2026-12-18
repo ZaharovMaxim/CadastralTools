@@ -124,7 +124,7 @@ Public Class StructureElement
         _keyParameter = String.Empty
         _tableObject = "OBJECT"
         _idStructure = String.Empty
-        _idElement = String.Empty
+        _idElement = Guid.NewGuid.ToString
         _note = String.Empty
         _idObject = String.Empty
         _pathDataBase = String.Empty
@@ -146,6 +146,39 @@ Public Class StructureElement
         _note = note
         _idObject = idObject
         _pathDataBase = PathDataBase
+    End Sub
+    Public Sub New(source As StructureElement)
+        If source Is Nothing Then
+            ' Если источник Nothing — инициализируем значениями по умолчанию
+            _label = String.Empty
+            _class = classObject.OtherElement
+            _tableObject = "OBJECT"
+            _geometry = typeGeometryObject.none
+            _name = nameObject.OtherObject
+            _description = "Иной объект"
+            _keyParameter = String.Empty
+            _tablePS = String.Empty
+            _idStructure = String.Empty
+            _idElement = String.Empty
+            _note = String.Empty
+            _idObject = String.Empty
+            _pathDataBase = String.Empty
+            Return
+        End If
+
+        _label = source._label
+        _class = source._class
+        _tableObject = source._tableObject
+        _geometry = source._geometry
+        _name = source._name
+        _description = source._description
+        _keyParameter = source._keyParameter
+        _tablePS = source._tablePS
+        _idStructure = source._idStructure
+        _idElement = Guid.NewGuid.ToString
+        _note = source._note
+        _idObject = source._idObject
+        _pathDataBase = source._pathDataBase
     End Sub
     ' Свойство label
     <Description("Описание класса объекта")>

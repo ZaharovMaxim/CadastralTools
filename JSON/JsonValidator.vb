@@ -89,6 +89,22 @@ Public Class JsonValidator
             Return New Dictionary(Of String, Object)()
         End Try
     End Function
+    'десериализовать JSON
+    Public Shared Function DeserializeJsonToDictionaryStr(ByVal jsonString As String) As Dictionary(Of String, String)
+        Try
+            If String.IsNullOrWhiteSpace(jsonString) Then
+                Return New Dictionary(Of String, String)()
+            End If
+            ' Парсим JSON в JObject
+            Dim jsonObject As JObject = JObject.Parse(jsonString)
+            ' Преобразуем в Dictionary
+            Return ConvertJTokenToDictionary(jsonObject)
+        Catch ex As Newtonsoft.Json.JsonException
+            Return New Dictionary(Of String, String)()
+        Catch ex As Exception
+            Return New Dictionary(Of String, String)()
+        End Try
+    End Function
     ' Рекурсивно преобразует JToken в Dictionary или List
     Private Shared Function ConvertJTokenToDictionary(ByVal token As JToken) As Object
         Select Case token.Type
