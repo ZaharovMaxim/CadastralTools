@@ -11,9 +11,9 @@ Public Class FormCreateLabelParcels
     Public dictMaskMLeader As Dictionary(Of String, String) = New Dictionary(Of String, String)
     Public nameLayer As String = ""
     Public nameStyleLeder As String = "Standart"
-    Public heightText As Double = "0"
-    Public maskTextLeader As String
-    Public nameTextStyle As String
+    Public heightText As Double = 0
+    Public maskTextLeader As String = ""
+    Public nameTextStyle As String = ""
     Public labelMLeader As String = ""
     Public typeObject As String = ""
     Public boolShow As Boolean = False
