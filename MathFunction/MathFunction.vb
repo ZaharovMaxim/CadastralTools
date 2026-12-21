@@ -25,7 +25,7 @@ Public Class MathFunction
                         If userField.Trim Like nameField.Trim Then
                             Dim valStr As String = ArrayData(indexVal, i)
                             If IsNothing(valStr) = True Then valStr = ""
-                            Return valStr
+                            Return valStr.Trim
                         End If
                     End If
                 Next i

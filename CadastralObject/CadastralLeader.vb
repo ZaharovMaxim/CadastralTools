@@ -3,7 +3,7 @@ Imports NetTopologySuite.Geometries
 
 Public Class CadastralLeader
     'сформировать данные выноски по родительскому объекту
-    Public Shared Function getLeaderXData(ByVal parentObject As StructureElement, ByVal deskLeader As String, ByVal mask As String, ByVal templateFileXML As String) As StructureElement
+    Public Shared Function createLeaderXData(ByVal parentObject As StructureElement, ByVal deskLeader As String, ByVal mask As String, ByVal templateFileXML As String) As StructureElement
         Dim dataLeader As StructureElement = Nothing
         If IsNothing(parentObject) = False Then
             If IsNothing(deskLeader) = True Then
@@ -29,6 +29,8 @@ Public Class CadastralLeader
                         If nameField.Trim.Length > 0 Then
                             If nameField = "MASK" Then
                                 result.Add(nameField, mask)
+                            ElseIf nameField = "ParentName" Then
+                                result.Add(nameField, parentObject.Description)
                             End If
                         End If
                     End If

@@ -92,11 +92,6 @@ Public Class FormCreateCadastralObject
                 Dim boolObjectZn As String = TemplateXML.FuncReadObjectToXML(fileTemlateXML, nameCategory, nameTableZn, typeGeometry, arrayObjectZn)
                 If arrayObjectZn.Length > 0 Then
                     ComboBox_TypeObject.DataSource = arrayObjectZn
-                    'Dim arrayObjectLeader As String() = {}
-                    'Dim boolObjectLeader As String = TemplateXML.FuncReadObjectToXML(fileTemlateXML, nameCategory, nameTableZn, StructureElement.typeGeometryObject.leader, arrayObjectLeader)
-                    'If arrayObjectLeader.Length > 0 Then
-                    '    ComboBox_TextLeader.DataSource = arrayObjectLeader
-                    'End If
                 End If
             End If
         End If
@@ -241,12 +236,9 @@ Public Class FormCreateCadastralObject
                 If conditionalParcel.Trim.Length > 0 Then
                     numberCounter = CadastralTools.DataFormatting.GetNumberInParenthesis(conditionalParcel)
                     numberParcel = CadastralTools.DataFormatting.GetNumberBeforeParenthesis(conditionalParcel)
-                    If numberCounter > 0 Then
-                        multiPolygon = True
-                        If resultDictionary.ContainsKey("GLODALID") = True Then
-                            resultDictionary.Item("GLODALID") = Guid.NewGuid.ToString
-                        End If
-                    End If
+                    multiPolygon = numberCounter > 0
+                    globalId = If(multiPolygon, Guid.NewGuid().ToString(), String.Empty)
+                    If resultDictionary.ContainsKey("GLOBALID") Then resultDictionary("GLOBALID") = globalId
                 End If
             End If
         End If
