@@ -219,7 +219,7 @@ Partial Class FormCreateCadastralObject
         Me.ChBox_SortElements.Name = "ChBox_SortElements"
         Me.ChBox_SortElements.Size = New System.Drawing.Size(324, 17)
         Me.ChBox_SortElements.TabIndex = 1
-        Me.ChBox_SortElements.Text = "Упорядочить элементы по первому выбланному элементу"
+        Me.ChBox_SortElements.Text = "Упорядочить элементы по первому выбранному элементу"
         Me.ChBox_SortElements.UseVisualStyleBackColor = True
         '
         'GroupBox1

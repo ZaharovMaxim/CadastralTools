@@ -288,4 +288,8 @@ Public Class FormCreateCadastralObject
     Private Sub ComboBox_StyleLeader_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboBox_StyleLeader.SelectedIndexChanged
 
     End Sub
+
+    Private Sub ChBox_SortElements_CheckedChanged(sender As Object, e As EventArgs) Handles ChBox_SortElements.CheckedChanged
+
+    End Sub
 End Class
