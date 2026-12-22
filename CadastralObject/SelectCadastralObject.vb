@@ -205,19 +205,17 @@ Public Class SelectCadastralObject
                         Dim numberCounter As Integer = 0
                         If tempNumberObject = numberObject Then
                             numberCounter = DataFormatting.GetNumberInParenthesis(valParametr)
-                            If numberCounter = 0 And result.Count > 0 Then
-                                numberCounter = errNumber
-                                errNumber += 1
-                            End If
+                            'если участок обычный, тоего номер контура 0
+                            Do
+                                If result.ContainsKey(numberCounter) = False Then
+                                    result.Add(numberCounter, cadastralObject)
+                                    Exit Do
+                                Else
+                                    numberCounter = errNumber
+                                    errNumber += 1
+                                End If
+                            Loop
                         End If
-                        Do
-                            If result.ContainsKey(numberCounter) = False Then
-                                result.Add(numberCounter, cadastralObject)
-                                Exit Do
-                            Else
-                                errNumber += 1
-                            End If
-                        Loop
                     End If
                 Next
             End If
