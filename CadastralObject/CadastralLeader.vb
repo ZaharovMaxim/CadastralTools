@@ -21,7 +21,7 @@ Public Class CadastralLeader
             dataLeader.TablePS = "PROJECT_LABEL"
             Dim result As New Dictionary(Of String, String)
             Dim arrayProperties As String(,) = New String(0, 0) {}
-            Dim boolFindTablePS As Boolean = TemplateXML.FuncReadTablePSToXML(templateFileXML, "PROJECT_LABEL", arrayProperties)
+            Dim boolFindTablePS As Boolean = TemplateXML.FuncReadTablePSToXML(templateFileXML, dataLeader.TablePS, arrayProperties)
             If arrayProperties.Length > 0 Then
                 For i As Integer = 0 To arrayProperties.GetUpperBound(1)
                     Dim nameField As String = arrayProperties(0, i)

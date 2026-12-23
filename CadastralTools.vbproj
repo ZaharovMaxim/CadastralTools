@@ -18,7 +18,7 @@
     <DebugType>full</DebugType>
     <DefineDebug>true</DefineDebug>
     <DefineTrace>true</DefineTrace>
-    <OutputPath>..\..\NET\</OutputPath>
+    <OutputPath>K:\Civil3DToolsUtility\NET\</OutputPath>
     <DocumentationFile>CadastralTools.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
   </PropertyGroup>
@@ -50,8 +50,9 @@
     <AssemblyOriginatorKeyFile>CadastralKey.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="NetTopologySuite">
-      <HintPath>..\..\NET\NetTopologySuite.dll</HintPath>
+    <Reference Include="NetTopologySuite, Version=2.0.0.0, Culture=neutral, PublicKeyToken=f580a05016ebada1, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>K:\Civil3DToolsUtility\NET\NetTopologySuite.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -173,12 +174,6 @@
     <Compile Include="SupportFiles\SupportFiles.vb" />
     <Compile Include="TemplateXML\TemplateXML.vb" />
     <Compile Include="Topology\Topology.vb" />
-    <Compile Include="WinForms\CadastralForms\FormAutomaticCreateParcelsCadastral.Designer.vb">
-      <DependentUpon>FormAutomaticCreateParcelsCadastral.vb</DependentUpon>
-    </Compile>
-    <Compile Include="WinForms\CadastralForms\FormAutomaticCreateParcelsCadastral.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="WinForms\CadastralForms\FormCreateCadastralObject.Designer.vb">
       <DependentUpon>FormCreateCadastralObject.vb</DependentUpon>
     </Compile>
@@ -250,9 +245,6 @@
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="WinForms\CadastralForms\FormAutomaticCreateParcelsCadastral.resx">
-      <DependentUpon>FormAutomaticCreateParcelsCadastral.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="WinForms\CadastralForms\FormCreateCadastralObject.resx">
       <DependentUpon>FormCreateCadastralObject.vb</DependentUpon>

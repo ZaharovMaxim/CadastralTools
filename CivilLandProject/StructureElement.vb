@@ -103,7 +103,7 @@ Public Class StructureElement
     Private _label As String                 'описание класса объекта
     Private _class As classObject            'класс объекта (перечисление) 
     Private _tableObject As String           'имя таблицы условных знаков объектов
-    Private _geometry As typeGeometryObject  'тип геометрии примитива 
+    Private _typeGeometry As typeGeometryObject  'тип геометрии примитива 
     Private _name As nameObject              'имя объекта (перечисление)
     Private _description As String           'описание объекта
     Private _keyParameter As String          'характеристики объекта
@@ -113,12 +113,13 @@ Public Class StructureElement
     Private _note As String                  'примечание
     Private _idObject As String              'Handle объекта
     Private _pathDataBase As String          'абсолютный путь к чертежу
+    Public _geometry As NetTopologySuite.Geometries.Geometry
     ' Конструктор по умолчанию
     Public Sub New()
         _label = String.Empty
         _class = classObject.OtherElement
         _tableObject = ""
-        _geometry = typeGeometryObject.none
+        _typeGeometry = typeGeometryObject.none
         _name = nameObject.OtherObject
         _description = "Иной объект"
         _keyParameter = String.Empty
@@ -128,14 +129,15 @@ Public Class StructureElement
         _note = String.Empty
         _idObject = String.Empty
         _pathDataBase = String.Empty
+        _geometry = Nothing
     End Sub
 
     ' Конструктор с параметрами
     Public Sub New(label As String, ClassObject As classObject, TypeGeometry As typeGeometryObject, Name As nameObject, TableObject As String, description As String, keyParameter As String, tablePS As String,
-                   IdStructure As String, idElement As String, note As String, idObject As String, PathDataBase As String)
+                   IdStructure As String, idElement As String, note As String, idObject As String, PathDataBase As String, GeometryObject As NetTopologySuite.Geometries.Geometry)
         _label = label
         _class = ClassObject
-        _geometry = TypeGeometry
+        _typeGeometry = TypeGeometry
         _name = Name
         _tableObject = TableObject
         _description = description
@@ -146,6 +148,7 @@ Public Class StructureElement
         _note = note
         _idObject = idObject
         _pathDataBase = PathDataBase
+        _geometry = GeometryObject
     End Sub
     Public Sub New(source As StructureElement)
         If source Is Nothing Then
@@ -153,7 +156,7 @@ Public Class StructureElement
             _label = String.Empty
             _class = classObject.OtherElement
             _tableObject = "OBJECT"
-            _geometry = typeGeometryObject.none
+            _typeGeometry = typeGeometryObject.none
             _name = nameObject.OtherObject
             _description = "Иной объект"
             _keyParameter = String.Empty
@@ -163,13 +166,14 @@ Public Class StructureElement
             _note = String.Empty
             _idObject = String.Empty
             _pathDataBase = String.Empty
+            _geometry = Nothing
             Return
         End If
 
         _label = source._label
         _class = source._class
         _tableObject = source._tableObject
-        _geometry = source._geometry
+        _typeGeometry = source._typeGeometry
         _name = source._name
         _description = source._description
         _keyParameter = source._keyParameter
@@ -179,6 +183,7 @@ Public Class StructureElement
         _note = source._note
         _idObject = source._idObject
         _pathDataBase = source._pathDataBase
+        _geometry = source._geometry
     End Sub
     ' Свойство label
     <Description("Описание класса объекта")>
@@ -222,10 +227,10 @@ Public Class StructureElement
     <DisplayName("Тип геометрии")>
     Public Property TypeGeometry As typeGeometryObject
         Get
-            Return _geometry
+            Return _typeGeometry
         End Get
         Set(value As typeGeometryObject)
-            _geometry = value
+            _typeGeometry = value
         End Set
     End Property
     'Свойство Name
@@ -368,9 +373,6 @@ Public Class StructureElement
         result.KeyParameter = keyParameters
         Return result
     End Function
-
-
-
     Public Shared Function GetEnumDescriptionByName(enumType As Type, enumName As String) As String
         ' Проверяем, что переданный тип действительно является перечислением
         If Not enumType.IsEnum Then

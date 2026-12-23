@@ -225,7 +225,6 @@ Public Class SelectCadastralObject
         End If
         Return result
     End Function
-
     'получить объекты по описанию с объединением внутренних контуров и островков
     Public Shared Function getCadastralObjectByDesk(ByVal dictCadastralObject As Dictionary(Of String, List(Of Geometry)), ByVal deskCadastralObject As String, Optional listRing As List(Of Geometry) = Nothing) As Dictionary(Of String, List(Of Geometry))
         Dim result As New Dictionary(Of String, List(Of Geometry))
@@ -352,7 +351,6 @@ Public Class SelectCadastralObject
         Next
         Return result
     End Function
-    '===============================================================================================================================
     'получить номера объектов с данными StructureElement
     Public Shared Function getNumbersCadastralObject(ByVal listCadastralObject As List(Of Geometry)) As Dictionary(Of Integer, StructureElement)
         Dim result As New Dictionary(Of Integer, StructureElement)

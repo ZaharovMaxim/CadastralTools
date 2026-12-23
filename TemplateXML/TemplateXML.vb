@@ -1180,6 +1180,49 @@ Public Class TemplateXML
         End Try
     End Function
     '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    'аналог FuncReadTablePSToXML: возвращает словарь key=Name, value=DefaultData для заданной таблицы PS
+    Public Shared Function FuncReadTablePSToDictionary(ByVal putchFileXml As String, ByVal TableName As String) As Dictionary(Of String, String)
+        Dim resultDict As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Try
+            If String.IsNullOrWhiteSpace(putchFileXml) OrElse Not IO.File.Exists(putchFileXml) Then
+                Return resultDict
+            End If
+            If String.IsNullOrWhiteSpace(TableName) Then
+                Return resultDict
+            End If
+
+            Using reader As XmlReader = XmlReader.Create(putchFileXml, New XmlReaderSettings() With {
+                .DtdProcessing = DtdProcessing.Ignore,
+                .ValidationType = ValidationType.None,
+                .IgnoreWhitespace = True
+            })
+                While reader.Read()
+                    If reader.NodeType = XmlNodeType.Element AndAlso reader.Name = "PropertyTable" Then
+                        Dim currentTableName As String = reader.GetAttribute("TableName")
+                        If currentTableName = TableName Then
+                            Using reader2 As XmlReader = reader.ReadSubtree()
+                                While reader2.Read()
+                                    If reader2.NodeType = XmlNodeType.Element AndAlso reader2.Name = "Field" Then
+                                        Dim nameField As String = reader2.GetAttribute("Name")
+                                        Dim defaultData As String = reader2.GetAttribute("DefaultData")
+                                        If Not String.IsNullOrWhiteSpace(nameField) Then
+                                            resultDict(nameField) = If(defaultData, "")
+                                        End If
+                                    End If
+                                End While
+                            End Using
+                            Return resultDict
+                        End If
+                    End If
+                End While
+            End Using
+            Return resultDict
+        Catch ex As Exception
+            Console.WriteLine($"Ошибка: {ex.Message}")
+            Return resultDict
+        End Try
+    End Function
+    '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     'функция читает информацию об атрибутах блока
     Public Shared Function FuncReadBlockAttributesInfoToXML(ByVal putchFileXml As String, ByVal nameBlock As String, ByRef arrayProperties As String(,)) As Boolean
         arrayProperties = New String(,) {}
