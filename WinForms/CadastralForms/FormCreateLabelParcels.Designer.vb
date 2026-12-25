@@ -61,11 +61,11 @@ Partial Class FormCreateLabelParcels
         'Label7
         '
         Me.Label7.AutoSize = True
-        Me.Label7.Location = New System.Drawing.Point(83, 23)
+        Me.Label7.Location = New System.Drawing.Point(95, 23)
         Me.Label7.Name = "Label7"
-        Me.Label7.Size = New System.Drawing.Size(84, 13)
+        Me.Label7.Size = New System.Drawing.Size(71, 13)
         Me.Label7.TabIndex = 5
-        Me.Label7.Text = "Текст выноски"
+        Me.Label7.Text = "Тип объекта"
         '
         'CBox_TypeObject
         '
@@ -78,7 +78,7 @@ Partial Class FormCreateLabelParcels
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(82, 63)
+        Me.Label1.Location = New System.Drawing.Point(95, 63)
         Me.Label1.Name = "Label1"
         Me.Label1.Size = New System.Drawing.Size(84, 13)
         Me.Label1.TabIndex = 3

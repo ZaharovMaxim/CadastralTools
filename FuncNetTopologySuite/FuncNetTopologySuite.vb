@@ -1099,7 +1099,29 @@ Public Class FuncNetTopologySuite
 
         Return Nothing
     End Function
+    ''' <summary>
+    ''' Возвращает самую длинную LineString из MultiLineString (по длине).
+    ''' Если MultiLineString пуст/Nothing — возвращает Nothing.
+    ''' </summary>
+    Public Function GetLongestLineString(mls As MultiLineString) As LineString
+        If mls Is Nothing OrElse mls.IsEmpty Then Return Nothing
 
+        Dim longest As LineString = Nothing
+        Dim maxLength As Double = -1
+
+        For i As Integer = 0 To mls.NumGeometries - 1
+            Dim line As LineString = TryCast(mls.GetGeometryN(i), LineString)
+            If line Is Nothing OrElse line.IsEmpty Then Continue For
+
+            Dim len As Double = line.Length
+            If len > maxLength Then
+                maxLength = len
+                longest = line
+            End If
+        Next
+
+        Return longest
+    End Function
     ''' <summary>
     ''' Аналог AutoCAD GetDistAtPoint: возвращает расстояние от начала линии до точки.
     ''' Если точка не лежит точно на линии — используется проекция на линию.
