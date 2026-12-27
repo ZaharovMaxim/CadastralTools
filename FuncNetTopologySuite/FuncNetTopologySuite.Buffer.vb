@@ -281,7 +281,9 @@ Public Class BufferZoneData
     Public Sub New(original As StructureElement, properties As IDictionary(Of String, String), table As String)
         HasRecord = original IsNot Nothing
         PropertyTable = If(table, "")
-        Element = If(original, New StructureElement With {.TypeGeometry = StructureElement.typeGeometryObject.polygon, .TablePS = PropertyTable})
+        ' При чтении объекта без XRecord не подменяем отсутствующий LOCALID новым GUID конструктора.
+        Element = If(original, New StructureElement With {
+            .TypeGeometry = StructureElement.typeGeometryObject.polygon, .TablePS = PropertyTable, .IdElement = ""})
         Values = New Dictionary(Of String, String)(properties, StringComparer.OrdinalIgnoreCase)
         If Not IsZone Then
             If original Is Nothing Then Element.Description = ValueOr("LABEL", PropertyTable)
@@ -314,11 +316,11 @@ Public Class BufferZoneData
         End Get
     End Property
 
-    ' В одном из шаблонов PROJECT_ZONA глобальный идентификатор называется IDRNG.
-    ' В остальных таблицах IDRNG может ссылаться на родителя, его менять нельзя.
+    ' В PROJECT_ZONA связь с выбранным объектом хранится в IDRNG.
+    ' GLOBALID используется только при редактировании старых зон без IDRNG.
     Public ReadOnly Property GroupField As String
         Get
-            Return If(IsZone AndAlso Not Values.ContainsKey("GLOBALID") AndAlso Values.ContainsKey("IDRNG"), "IDRNG", "GLOBALID")
+            Return If(IsZone AndAlso (Values.ContainsKey("IDRNG") OrElse Not Values.ContainsKey("GLOBALID")), "IDRNG", "GLOBALID")
         End Get
     End Property
 
@@ -329,8 +331,9 @@ Public Class BufferZoneData
 
     Public ReadOnly Property LocalId As String
         Get
-            Dim value = ValueOr("LOCALID", "")
-            Return If(String.IsNullOrWhiteSpace(value), If(Element.IdElement, ""), value)
+            Dim value = ValueOr("LOCALID", "").Trim()
+            If value = "" OrElse value = "-" Then value = If(Element.IdElement, "").Trim()
+            Return If(value = "-", "", value)
         End Get
     End Property
 
@@ -346,16 +349,30 @@ Public Class BufferZoneData
         End Get
     End Property
 
+    Private ReadOnly Property BaseNumber As String
+        Get
+            Return System.Text.RegularExpressions.Regex.Replace(Number.Trim(), "\(\d+\)$", "").Trim()
+        End Get
+    End Property
+
+    ' Для одного исходного объекта могут быть построены зоны с разными номерами.
+    Public ReadOnly Property NumberGroupKey As String
+        Get
+            If GroupField <> "IDRNG" OrElse String.IsNullOrWhiteSpace(GroupId) Then Return GroupId
+            Return TableName & ":" & GroupId & ":" & BaseNumber
+        End Get
+    End Property
+
     ' Номера невыбранных контуров группы остаются занятыми. Новые части получают номера после них.
     Public Function MakeParts(count As Integer, keepOriginal As Boolean, occupied As ISet(Of Integer)) As List(Of BufferZoneData)
         Dim result As New List(Of BufferZoneData)
         If count = 0 Then Return result
-        Dim baseNumber = System.Text.RegularExpressions.Regex.Replace(Number.Trim(), "\(\d+\)$", "").Trim()
-        Dim numbered = baseNumber.Length > 0
+        Dim numberRoot = BaseNumber
+        Dim numbered = numberRoot.Length > 0
         If IsZone AndAlso Not numbered Then Throw New ArgumentException("Не задан условный номер зоны.")
         Dim grouped = count > 1 OrElse occupied.Count > 0
         Dim group = GroupId
-        Dim parentLink = Not IsZone AndAlso Not Values.ContainsKey("GLOBALID") AndAlso Values.ContainsKey("IDRNG")
+        Dim parentLink = GroupField = "IDRNG" OrElse (Not Values.ContainsKey("GLOBALID") AndAlso Values.ContainsKey("IDRNG"))
         If Not parentLink AndAlso (numbered OrElse (Values.ContainsKey(GroupField) AndAlso (count > 1 OrElse Not keepOriginal))) Then
             If Not grouped OrElse Not keepOriginal Then group = ""
             If grouped AndAlso String.IsNullOrWhiteSpace(group) Then group = Guid.NewGuid().ToString()
@@ -368,13 +385,13 @@ Public Class BufferZoneData
             If fields.ContainsKey("LOCALID") Then fields("LOCALID") = local
             If fields.ContainsKey(GroupField) Then fields(GroupField) = group
             If numbered Then
-                fields("ConditionalNumber") = baseNumber
+                fields("ConditionalNumber") = numberRoot
                 If grouped Then
                     Dim suffix = If(index = 0 AndAlso occupied.Count > 0, DataFormatting.GetNumberInParenthesis(Number), 0)
                     If suffix <= 0 OrElse occupied.Contains(suffix) Then suffix = lastSuffix + 1
                     lastSuffix = Math.Max(lastSuffix, suffix)
                     occupied.Add(suffix)
-                    fields("ConditionalNumber") = baseNumber & "(" & suffix.ToString() & ")"
+                    fields("ConditionalNumber") = numberRoot & "(" & suffix.ToString() & ")"
                 End If
             End If
             Dim data As New StructureElement With {

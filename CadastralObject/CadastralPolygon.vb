@@ -103,6 +103,9 @@ Public Class CadastralPolygon
                 End If
                 If TypeOf tempPolygon.UserData Is StructureElement Then
                     Dim dataPolygon As StructureElement = tempPolygon.UserData
+                    If dataPolygon.Description = "Внутренний островок" Then
+                        Continue For
+                    End If
                     Dim keyParam As String = dataPolygon.KeyParameter
                     Dim conditionalNumber As String = JsonValidator.GetValueFromJson(keyParam, "ConditionalNumber")
                     If IsNothing(conditionalNumber) = False Then

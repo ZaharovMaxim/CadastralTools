@@ -75,6 +75,8 @@ Partial Class FormCreatePointCadastral
         Me.CBox_PrefiNumber = New System.Windows.Forms.ComboBox()
         Me.Label6 = New System.Windows.Forms.Label()
         Me.ToolTip1 = New System.Windows.Forms.ToolTip(Me.components)
+        Me.RButton_Polygon = New System.Windows.Forms.RadioButton()
+        Me.RButton_Polyline = New System.Windows.Forms.RadioButton()
         Me.GroupBox1.SuspendLayout()
         CType(Me.NUpDn_Scale, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox2.SuspendLayout()
@@ -335,17 +337,19 @@ Partial Class FormCreatePointCadastral
         '
         'GroupBox3
         '
+        Me.GroupBox3.Controls.Add(Me.RButton_Polyline)
+        Me.GroupBox3.Controls.Add(Me.RButton_Polygon)
         Me.GroupBox3.Controls.Add(Me.Label11)
         Me.GroupBox3.Controls.Add(Me.Label3)
         Me.GroupBox3.Controls.Add(Me.CBox_NameZn)
         Me.GroupBox3.Controls.Add(Me.Label8)
         Me.GroupBox3.Controls.Add(Me.CBox_TableZn)
+        Me.GroupBox3.Controls.Add(Me.CBox_DescriptionBlock)
         Me.GroupBox3.Controls.Add(Me.Label10)
         Me.GroupBox3.Controls.Add(Me.CBox_CategoryZn)
-        Me.GroupBox3.Controls.Add(Me.CBox_DescriptionBlock)
         Me.GroupBox3.Location = New System.Drawing.Point(158, 9)
         Me.GroupBox3.Name = "GroupBox3"
-        Me.GroupBox3.Size = New System.Drawing.Size(248, 191)
+        Me.GroupBox3.Size = New System.Drawing.Size(248, 215)
         Me.GroupBox3.TabIndex = 2
         Me.GroupBox3.TabStop = False
         Me.GroupBox3.Text = "Обозначение точки"
@@ -353,16 +357,16 @@ Partial Class FormCreatePointCadastral
         'Label11
         '
         Me.Label11.AutoSize = True
-        Me.Label11.Location = New System.Drawing.Point(95, 140)
+        Me.Label11.Location = New System.Drawing.Point(96, 164)
         Me.Label11.Name = "Label11"
-        Me.Label11.Size = New System.Drawing.Size(57, 13)
+        Me.Label11.Size = New System.Drawing.Size(90, 13)
         Me.Label11.TabIndex = 24
-        Me.Label11.Text = "Тип точки"
+        Me.Label11.Text = "Описание блока"
         '
         'Label3
         '
         Me.Label3.AutoSize = True
-        Me.Label3.Location = New System.Drawing.Point(35, 100)
+        Me.Label3.Location = New System.Drawing.Point(36, 124)
         Me.Label3.Name = "Label3"
         Me.Label3.Size = New System.Drawing.Size(178, 13)
         Me.Label3.TabIndex = 23
@@ -371,7 +375,7 @@ Partial Class FormCreatePointCadastral
         'CBox_NameZn
         '
         Me.CBox_NameZn.FormattingEnabled = True
-        Me.CBox_NameZn.Location = New System.Drawing.Point(8, 156)
+        Me.CBox_NameZn.Location = New System.Drawing.Point(9, 140)
         Me.CBox_NameZn.Name = "CBox_NameZn"
         Me.CBox_NameZn.Size = New System.Drawing.Size(232, 21)
         Me.CBox_NameZn.TabIndex = 22
@@ -413,7 +417,7 @@ Partial Class FormCreatePointCadastral
         'CBox_DescriptionBlock
         '
         Me.CBox_DescriptionBlock.FormattingEnabled = True
-        Me.CBox_DescriptionBlock.Location = New System.Drawing.Point(8, 116)
+        Me.CBox_DescriptionBlock.Location = New System.Drawing.Point(9, 180)
         Me.CBox_DescriptionBlock.Name = "CBox_DescriptionBlock"
         Me.CBox_DescriptionBlock.Size = New System.Drawing.Size(232, 21)
         Me.CBox_DescriptionBlock.TabIndex = 17
@@ -557,9 +561,9 @@ Partial Class FormCreatePointCadastral
         Me.GroupBox6.Controls.Add(Me.PictureBox1)
         Me.GroupBox6.Controls.Add(Me.CBox_PrefiNumber)
         Me.GroupBox6.Controls.Add(Me.Label6)
-        Me.GroupBox6.Location = New System.Drawing.Point(158, 206)
+        Me.GroupBox6.Location = New System.Drawing.Point(158, 229)
         Me.GroupBox6.Name = "GroupBox6"
-        Me.GroupBox6.Size = New System.Drawing.Size(248, 125)
+        Me.GroupBox6.Size = New System.Drawing.Size(248, 102)
         Me.GroupBox6.TabIndex = 14
         Me.GroupBox6.TabStop = False
         Me.GroupBox6.Text = "Содержимое точки"
@@ -567,7 +571,7 @@ Partial Class FormCreatePointCadastral
         'Label12
         '
         Me.Label12.AutoSize = True
-        Me.Label12.Location = New System.Drawing.Point(8, 20)
+        Me.Label12.Location = New System.Drawing.Point(6, 20)
         Me.Label12.Name = "Label12"
         Me.Label12.Size = New System.Drawing.Size(110, 13)
         Me.Label12.TabIndex = 17
@@ -576,7 +580,7 @@ Partial Class FormCreatePointCadastral
         'CBox_NameAttributes
         '
         Me.CBox_NameAttributes.FormattingEnabled = True
-        Me.CBox_NameAttributes.Location = New System.Drawing.Point(8, 36)
+        Me.CBox_NameAttributes.Location = New System.Drawing.Point(9, 35)
         Me.CBox_NameAttributes.Margin = New System.Windows.Forms.Padding(2)
         Me.CBox_NameAttributes.Name = "CBox_NameAttributes"
         Me.CBox_NameAttributes.Size = New System.Drawing.Size(110, 21)
@@ -584,17 +588,17 @@ Partial Class FormCreatePointCadastral
         '
         'PictureBox1
         '
-        Me.PictureBox1.Location = New System.Drawing.Point(127, 14)
+        Me.PictureBox1.Location = New System.Drawing.Point(153, 17)
         Me.PictureBox1.Margin = New System.Windows.Forms.Padding(2)
         Me.PictureBox1.Name = "PictureBox1"
-        Me.PictureBox1.Size = New System.Drawing.Size(113, 99)
+        Me.PictureBox1.Size = New System.Drawing.Size(87, 77)
         Me.PictureBox1.TabIndex = 15
         Me.PictureBox1.TabStop = False
         '
         'CBox_PrefiNumber
         '
         Me.CBox_PrefiNumber.FormattingEnabled = True
-        Me.CBox_PrefiNumber.Location = New System.Drawing.Point(8, 84)
+        Me.CBox_PrefiNumber.Location = New System.Drawing.Point(8, 73)
         Me.CBox_PrefiNumber.Margin = New System.Windows.Forms.Padding(2)
         Me.CBox_PrefiNumber.Name = "CBox_PrefiNumber"
         Me.CBox_PrefiNumber.Size = New System.Drawing.Size(110, 21)
@@ -603,12 +607,34 @@ Partial Class FormCreatePointCadastral
         'Label6
         '
         Me.Label6.AutoSize = True
-        Me.Label6.Location = New System.Drawing.Point(8, 68)
+        Me.Label6.Location = New System.Drawing.Point(6, 58)
         Me.Label6.Margin = New System.Windows.Forms.Padding(2, 0, 2, 0)
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(94, 13)
         Me.Label6.TabIndex = 6
         Me.Label6.Text = "Префикс номера"
+        '
+        'RButton_Polygon
+        '
+        Me.RButton_Polygon.AutoSize = True
+        Me.RButton_Polygon.Location = New System.Drawing.Point(16, 105)
+        Me.RButton_Polygon.Name = "RButton_Polygon"
+        Me.RButton_Polygon.Size = New System.Drawing.Size(68, 17)
+        Me.RButton_Polygon.TabIndex = 25
+        Me.RButton_Polygon.TabStop = True
+        Me.RButton_Polygon.Text = "Полигон"
+        Me.RButton_Polygon.UseVisualStyleBackColor = True
+        '
+        'RButton_Polyline
+        '
+        Me.RButton_Polyline.AutoSize = True
+        Me.RButton_Polyline.Location = New System.Drawing.Point(153, 103)
+        Me.RButton_Polyline.Name = "RButton_Polyline"
+        Me.RButton_Polyline.Size = New System.Drawing.Size(81, 17)
+        Me.RButton_Polyline.TabIndex = 26
+        Me.RButton_Polyline.TabStop = True
+        Me.RButton_Polyline.Text = "Полилиния"
+        Me.RButton_Polyline.UseVisualStyleBackColor = True
         '
         'FormCreatePointCadastral
         '
@@ -700,4 +726,6 @@ Partial Class FormCreatePointCadastral
     Friend WithEvents CBox_CategoryZn As Windows.Forms.ComboBox
     Friend WithEvents Label12 As Windows.Forms.Label
     Friend WithEvents CBox_NameAttributes As Windows.Forms.ComboBox
+    Friend WithEvents RButton_Polyline As Windows.Forms.RadioButton
+    Friend WithEvents RButton_Polygon As Windows.Forms.RadioButton
 End Class

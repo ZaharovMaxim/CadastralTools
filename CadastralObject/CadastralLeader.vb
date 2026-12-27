@@ -1,3 +1,5 @@
+Imports System.Text.RegularExpressions
+Imports System.Linq
 Imports CadastralTools.StructureElement
 Imports NetTopologySuite.Geometries
 
@@ -45,7 +47,12 @@ Public Class CadastralLeader
     'получить точки расположения выноски для объекта
     Public Shared Function getPositionLeader(ByVal objectTopology As Geometry, Optional ByVal lenght As Double = 0) As List(Of Point)
         Dim result As New List(Of Point)
-        If IsNothing(objectTopology) = False Then
+        If objectTopology Is Nothing OrElse objectTopology.IsEmpty Then Return result
+        If TypeOf objectTopology Is MultiLineString Then
+            Dim topology As New FuncNetTopologySuite()
+            objectTopology = topology.GetLongestLineString(DirectCast(objectTopology, MultiLineString))
+        End If
+        If objectTopology IsNot Nothing Then
             Dim cadastralNetSuit As FuncNetTopologySuite = New FuncNetTopologySuite()
             Dim firstLeaderPoint As Point = Nothing
             Dim secondLederPoint As Point = Nothing
@@ -74,6 +81,8 @@ Public Class CadastralLeader
                     lenght = 1
                 End If
                 secondLederPoint = MathFunction.getPolarCoordinates(firstLeaderPoint, Angle, lenght)
+            Else
+                Throw New ArgumentException("Геометрия не поддерживает выноску.")
             End If
             result.Add(firstLeaderPoint)
             result.Add(secondLederPoint)
@@ -221,4 +230,133 @@ Public Class CadastralLeader
         End If
         Return result
     End Function
+
+    ' Общее для всех режимов заполнение полей маски. Разделяем строки до подстановки:
+    ' точка с запятой в адресе не должна обрезать текст.
+    Public Shared Function FormatLeaderText(text As String) As String
+        If String.IsNullOrEmpty(text) Then Return String.Empty
+        If text.TrimStart().StartsWith("numerator=", StringComparison.Ordinal) Then
+            Dim parts = ParseNumeratorDenominator(text)
+            text = parts(0)
+            If parts.Length > 1 AndAlso Not String.IsNullOrWhiteSpace(parts(1)) Then text &= vbLf & parts(1)
+        End If
+        Return text.Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Replace(vbLf, "\P")
+    End Function
+
+    Public Shared Function LeaderText(mask As String, values As Dictionary(Of String, String)) As String
+        If String.IsNullOrWhiteSpace(mask) Then Throw New InvalidOperationException("Не выбрана маска выноски.")
+        Dim text = Regex.Replace(FormatLeaderText(mask), "<([^<>]+)>",
+            Function(token As Match) As String
+                Dim key = token.Groups(1).Value
+                Dim value As String = Nothing
+                ' В PROJECT_PARCEL хранится полный номер. Краткий нужен только для текста выноски.
+                If String.Equals(key, "Short_cad_number", StringComparison.OrdinalIgnoreCase) AndAlso
+                   (Not values.TryGetValue(key, value) OrElse String.IsNullOrWhiteSpace(value)) AndAlso
+                   values.TryGetValue("Cad_number", value) AndAlso Not String.IsNullOrWhiteSpace(value) Then
+                    Dim pos = value.LastIndexOf(":"c)
+                    Return If(pos < 0, value, value.Substring(pos))
+                End If
+                If values.TryGetValue(key, value) Then Return If(value, "")
+                If key = "Address" AndAlso values.TryGetValue("Adress", value) Then Return If(value, "")
+                If key = "Adress" AndAlso values.TryGetValue("Address", value) Then Return If(value, "")
+                Throw New InvalidOperationException("В данных объекта отсутствует поле маски <" & key & ">.")
+            End Function)
+        If String.IsNullOrWhiteSpace(text.Replace("\P", "")) Then Throw New InvalidOperationException("Маска дала пустой текст выноски.")
+        Return text.Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Replace(vbLf, "\P")
+    End Function
+
+    ' Данные существующего объекта не меняем при подстановке расчётных значений в маску.
+    Public Shared Function LabelValues(parent As StructureElement) As Dictionary(Of String, String)
+        Dim values As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        For Each entry In JsonValidator.DeserializeJsonToDictionary(parent.KeyParameter)
+            values(entry.Key) = Convert.ToString(entry.Value)
+        Next
+        If Not values.ContainsKey("LABEL") Then values("LABEL") = parent.Description
+        values("LOCALID") = parent.IdElement
+        values("GLOBALID") = parent.IdStructure
+        Return values
+    End Function
+
+    ' У выбранного фрагмента берём все части с тем же GLOBALID. Пустой GLOBALID
+    ' не является общей группой даже у линий с совпадающими условными номерами.
+    Public Shared Function LineGroups(selected As IEnumerable(Of StructureElement),
+                                      drawing As IEnumerable(Of StructureElement)) As List(Of List(Of StructureElement))
+        Dim groups As New Dictionary(Of String, List(Of StructureElement))(StringComparer.OrdinalIgnoreCase)
+        Dim result As New List(Of List(Of StructureElement))
+        For Each item In selected
+            Dim key = If(item.IdStructure, "").Trim()
+            If key = "" OrElse key = "-" Then
+                result.Add(New List(Of StructureElement) From {item})
+            ElseIf Not groups.ContainsKey(key) Then
+                Dim group As New List(Of StructureElement)
+                groups.Add(key, group)
+                result.Add(group)
+            End If
+        Next
+        For Each item In drawing
+            If item Is Nothing OrElse (item.TypeGeometry <> typeGeometryObject.polyline AndAlso
+                                       item.TypeGeometry <> typeGeometryObject.line) Then Continue For
+            Dim group As List(Of StructureElement) = Nothing
+            If groups.TryGetValue(If(item.IdStructure, "").Trim(), group) Then group.Add(item)
+        Next
+        Return result
+    End Function
+
+    ' Для выноски контура сохраняем идентификатор и примечание при повторном запуске.
+    Public Shared Function LeaderProperties(parent As StructureElement, data As StructureElement,
+                                            previous As StructureElement, mask As String) As Dictionary(Of String, String)
+        If previous IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(previous.IdElement) Then
+            data.IdElement = previous.IdElement
+            data.Note = previous.Note
+        End If
+        Dim values As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase) From {
+            {"LABEL", data.Description}, {"MASK", mask}, {"LOCALID", data.IdElement},
+            {"ParentName", parent.Description}, {"IDRNG", parent.IdElement}, {"PARENTID", parent.IdElement}}
+        If previous Is Nothing Then values("NOTE") = String.Empty
+        Return values
+    End Function
+
+    Public Shared Function IsParcelIsland(data As StructureElement) As Boolean
+        Return data.TablePS = "CADASTRAL_OSTROV" OrElse data.NameTypeObject = StructureElement.nameObject.ProjectOstrov OrElse
+               If(data.Description, "").StartsWith("Внутренний островок", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Public Shared Function IntersectParcels(clip As Polygon, sources As List(Of Polygon), sort As Boolean) As List(Of Polygon)
+        Dim processor As New CadastralTools.PolygonIntersectionInnerProcessor()
+        Dim parts As New List(Of Polygon)
+        For Each source In sources
+            If Not clip.EnvelopeInternal.Intersects(source.EnvelopeInternal) Then Continue For
+            For Each part In processor.GetIntersectionPolygonsWithFilter(clip, source, 1.0)
+                part.UserData = source.UserData
+                parts.Add(part)
+            Next
+        Next
+        If sort AndAlso parts.Count > 1 Then Return CadastralTools.FuncNetTopologySuite.SortByNearestNeighborFirstElement(Of Polygon)(parts)
+        Return parts
+    End Function
+
+    ' Данные формы копируются для каждой части. Отсутствующее поле источника не должно
+    ' подменяться значением из предыдущего участка.
+    Public Shared Function ClippedParcelValues(settings As FormCreateCadastralObject, source As StructureElement,
+                                                data As StructureElement, number As String, area As Double) As Dictionary(Of String, String)
+        Dim values As New Dictionary(Of String, String)(settings.resultDictionary, StringComparer.OrdinalIgnoreCase)
+        Dim cadNumber = JsonValidator.GetValueFromJson(source.KeyParameter, "Cad_number")
+        Dim address = JsonValidator.GetValueFromJson(source.KeyParameter, "Address")
+        If String.IsNullOrWhiteSpace(address) Then address = JsonValidator.GetValueFromJson(source.KeyParameter, "Adress")
+        Dim category = JsonValidator.GetValueFromJson(source.KeyParameter, "Category")
+        If Not String.IsNullOrWhiteSpace(cadNumber) Then values("Cad_number") = cadNumber
+        If Not String.IsNullOrWhiteSpace(address) Then
+            If values.ContainsKey("Address") Then values("Address") = address
+            If values.ContainsKey("Adress") Then values("Adress") = address
+        End If
+        If category = "Земли населенных пунктов" AndAlso values.ContainsKey("Category") Then values("Category") = category
+        values("LABEL") = data.Description
+        values("Area") = area.ToString()
+        values("ConditionalNumber") = number
+        values("LOCALID") = data.IdElement
+        If values.ContainsKey("GLOBALID") Then values("GLOBALID") = data.IdStructure
+        If data.TablePS = "PROJECT_ZONA" AndAlso values.ContainsKey("IDRNG") Then values("IDRNG") = data.IdStructure
+        Return values
+    End Function
+
 End Class

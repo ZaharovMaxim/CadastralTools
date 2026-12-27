@@ -75,6 +75,16 @@ Public Class SelectCadastralObject
         Next
         Return result
     End Function
+    ' Номер объекта и номер его контура читаем из одного поля в порядке listProjectNumber.
+    Private Shared Function ProjectNumberText(keyParam As String) As String
+        If String.IsNullOrWhiteSpace(keyParam) OrElse listProjectNumber Is Nothing Then Return Nothing
+        For Each field As String In listProjectNumber
+            Dim value = TryCast(JsonValidator.GetValueFromJson(keyParam, field), String)
+            If DataFormatting.GetNumberBeforeParenthesis(value) > 0 Then Return value
+        Next
+        Return Nothing
+    End Function
+
     ''' <summary>
     ''' Упорядочивает объекты списка по проектноми номеру объекта (ConditionalNumber или Number)
     ''' и возвращает результат в виде словаря, ключом которого является Проектный номер объекта, Значением - несортированный список входящих контуров.
@@ -109,36 +119,18 @@ Public Class SelectCadastralObject
             If tempDescriptionObject.Trim Like descriptionObject.Trim Then
                 Dim keyParam As String = cadastralObject.KeyParameter
                 If IsNothing(keyParam) = True Then Continue For
-                'проверям список 
-                Dim tempNumberObject As Integer = 0
-                For i As Integer = 0 To listProjectNumber.Count - 1
-                    Dim nameField As String = listProjectNumber(i)
-                    Dim valParametr As String = JsonValidator.GetValueFromJson(keyParam, nameField)
-                    If IsNothing(valParametr) = False Then
-                        Dim tempNumber As Integer = DataFormatting.GetNumberBeforeParenthesis(valParametr)
-                        If tempNumber > 0 Then
-                            tempNumberObject = tempNumber
-                            Exit For
-                        End If
-                    End If
-                Next i
+                Dim tempNumberObject = DataFormatting.GetNumberBeforeParenthesis(ProjectNumberText(keyParam))
                 If tempNumberObject < 1 Then
                     tempNumberObject = errNumberParcels
                     errNumberParcels += 1
                 End If
-                'заполняем словарь
-                If result.ContainsKey(tempNumberObject) = False Then
-                    result.Add(tempNumberObject, New List(Of StructureElement) From {cadastralObject})
-                Else
-                    Dim listCounters As List(Of StructureElement) = result.Item(tempNumberObject)
-                    listCounters.Add(cadastralObject)
-                    result.Item(tempNumberObject) = listCadastralObject
-                End If
-                If result.Count > 1 Then
-                    result = result.OrderBy(Function(pair) pair.Key).ToDictionary(Function(pair) pair.Key, Function(pair) pair.Value)
-                End If
+                If Not result.ContainsKey(tempNumberObject) Then result.Add(tempNumberObject, New List(Of StructureElement))
+                result(tempNumberObject).Add(cadastralObject)
             End If
         Next
+        If result.Count > 1 Then
+            result = result.OrderBy(Function(pair) pair.Key).ToDictionary(Function(pair) pair.Key, Function(pair) pair.Value)
+        End If
         Return result
     End Function
     ''' <summary>
@@ -166,7 +158,6 @@ Public Class SelectCadastralObject
         Else
             descriptionObject = descriptionObject.Trim
         End If
-        Dim errNumber As Integer = 10000001
         For Each cadastralObject As StructureElement In listCadastralObject
             If cadastralObject Is Nothing Then
                 Continue For
@@ -181,21 +172,10 @@ Public Class SelectCadastralObject
             If tempDeskObject Like descriptionObject Then
                 Dim keyParam As String = cadastralObject.KeyParameter
                 If IsNothing(keyParam) = True Then Continue For
-                Dim numberCounter As Integer = 0
-                For i As Integer = 0 To listProjectNumber.Count - 1
-                    Dim nameField As String = listProjectNumber(i)
-                    Dim valParametr As String = JsonValidator.GetValueFromJson(keyParam, nameField)
-                    If IsNothing(valParametr) = False Then
-                        Dim tempNumberObject As Integer = DataFormatting.GetNumberBeforeParenthesis(valParametr)
-                        If tempNumberObject = numberObject Then
-                            If result.ContainsKey(numberObject) = False Then
-                                result.Add(numberObject, New List(Of StructureElement) From {cadastralObject})
-                            Else
-                                result.Item(numberObject).Add(cadastralObject)
-                            End If
-                        End If
-                    End If
-                Next
+                If DataFormatting.GetNumberBeforeParenthesis(ProjectNumberText(keyParam)) = numberObject Then
+                    If Not result.ContainsKey(numberObject) Then result.Add(numberObject, New List(Of StructureElement))
+                    result(numberObject).Add(cadastralObject)
+                End If
             End If
         Next
         Return result
@@ -217,31 +197,21 @@ Public Class SelectCadastralObject
             Return result
         End If
         Dim errNumber As Integer = 10000001
-        If listCounters.Count = 1 Then
-            result.Add(0, listCounters.First)
-            Return result
-        End If
-
         For Each cadastralObject As StructureElement In listCounters
             If cadastralObject Is Nothing Then Continue For
 
             Dim keyParam As String = cadastralObject.KeyParameter
             If String.IsNullOrEmpty(keyParam) Then Continue For
 
-            Dim numberCounter As Integer = 0
-            If listProjectNumber IsNot Nothing Then
-                For i As Integer = 0 To listProjectNumber.Count - 1
-                    Dim nameField As String = listProjectNumber(i)
-                    Dim valParametr As String = JsonValidator.GetValueFromJson(keyParam, nameField)
-                    If valParametr IsNot Nothing Then
-                        numberCounter = DataFormatting.GetNumberInParenthesis(valParametr)
-                        If numberCounter > 0 Then Exit For
-                    End If
-                Next
+            ' Даже единственный найденный сосед может иметь номер, например 5(3).
+            Dim numberCounter = DataFormatting.GetNumberInParenthesis(ProjectNumberText(keyParam))
+            If listCounters.Count = 1 AndAlso numberCounter <= 0 Then
+                result.Add(0, cadastralObject)
+                Return result
             End If
 
             ' Если номер не найден или уже занят — ищем свободный ключ в диапазоне errNumber
-            If numberCounter = 0 OrElse result.ContainsKey(numberCounter) Then
+            If numberCounter <= 0 OrElse result.ContainsKey(numberCounter) Then
                 Do While result.ContainsKey(errNumber)
                     errNumber += 1
                     ' Защита от переполнения
@@ -276,7 +246,6 @@ Public Class SelectCadastralObject
         Dim deskParent As String = dataParent.Description
         Dim localId As String = dataParent.IdElement
         If IsNothing(incomingObject) = True Then Return result
-        If IsNothing(incomingObject) = True Then Return result
         If incomingObject.ContainsKey(deskParent) = True Then
             Dim listCadastralObject As List(Of StructureElement) = incomingObject.Item(deskParent)
             Dim cadastralTopolguSuite As FuncNetTopologySuite = New FuncNetTopologySuite()
@@ -290,47 +259,16 @@ Public Class SelectCadastralObject
             Next
         End If
         If incomingObject.ContainsKey("Внутренний островок") = True Then
-            Dim dictOstrov As New Dictionary(Of Integer, StructureElement)
-            Dim listOstrov As List(Of StructureElement) = incomingObject.Item("Внутренний островок")
-            If listOstrov.Count > 0 Then
-                For i As Integer = 0 To listOstrov.Count - 1
-                    Dim errNumber As Integer = 10000000
-                    Dim dataChild As StructureElement = listOstrov.Item(i)
-                    If IsNothing(dataChild._geometry) = True Then Continue For
-                    If TypeOf dataChild._geometry Is Polygon = True Then
-                        Dim childPolygon As Polygon = dataChild._geometry
-                        Dim idRng As String = JsonValidator.GetValueFromJson(dataChild.KeyParameter, "IDRNG")
-                        If String.IsNullOrEmpty(idRng) = False Then
-                            If localId Like idRng Then
-                                Dim number As Integer = Val(JsonValidator.GetValueFromJson(dataChild.KeyParameter, "Number"))
-                                Do
-                                    If dictOstrov.ContainsKey(number) = False Then
-                                        dictOstrov.Add(number, dataChild)
-                                        Exit Do
-                                    Else
-                                        number = errNumber + 1
-                                    End If
-                                Loop
-                            End If
-                        End If
-                    End If
-                Next
-            End If
-            'сортируем внутренние островки по номеру
-            If dictOstrov.Count > 1 Then
-                dictOstrov = dictOstrov.OrderBy(Function(pair) pair.Key).ToDictionary(Function(pair) pair.Key, Function(pair) pair.Value)
-            End If
-            If dictOstrov.Count > 0 Then
-                Dim cadastralTopolguSuite As FuncNetTopologySuite = New FuncNetTopologySuite()
-                For Each item As KeyValuePair(Of Integer, StructureElement) In dictOstrov
-                    Dim dataChild As StructureElement = item.Value
-                    If IsNothing(dataChild._geometry) = True Then Continue For
-                    If TypeOf dataChild._geometry Is Polygon = True Then
-                        Dim childPolygon As Polygon = dataChild._geometry
-                        result = cadastralTopolguSuite.AddPolygonAsHole(result, childPolygon, dataChild)
-                    End If
-                Next
-            End If
+            ' Новые островки ссылаются на LOCALID через IdStructure, старые — через поле в KeyParameter.
+            Dim topology As New FuncNetTopologySuite()
+            For Each island In incomingObject("Внутренний островок")
+                If island Is Nothing OrElse Not TypeOf island._geometry Is Polygon Then Continue For
+                Dim owner = TrimId(island.IdStructure)
+                If owner = "" OrElse owner = "-" Then owner = TrimId(JsonValidator.GetValueFromJson(island.KeyParameter, "IDKOUNTER"))
+                If owner = "" OrElse owner = "-" Then owner = TrimId(JsonValidator.GetValueFromJson(island.KeyParameter, "IDRNG"))
+                If owner = "" OrElse owner = "-" OrElse Not String.Equals(owner, localId, StringComparison.OrdinalIgnoreCase) Then Continue For
+                result = topology.AddPolygonAsHole(result, DirectCast(island._geometry, Polygon), island)
+            Next
         End If
         Return result
     End Function
