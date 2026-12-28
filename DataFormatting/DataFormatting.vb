@@ -153,6 +153,19 @@ Public Class DataFormatting
         Next
         Return True
     End Function
+    'замена значений в словаре на основе другого словаря, при условии что ключи совпадают
+    Public Shared Function ReplaceDictionaryValues(ByRef dictionarySourceProperties As Dictionary(Of String, String), ByVal dictionaryDestProperties As Dictionary(Of String, String)) As Boolean
+        If IsNothing(dictionarySourceProperties) = True Then Return False
+        If IsNothing(dictionaryDestProperties) = True Then Return False
+        For Each kvp As KeyValuePair(Of String, String) In dictionaryDestProperties
+            If dictionarySourceProperties.ContainsKey(kvp.Key) Then
+                ' Заменяем значение, преобразуя Object в String
+                dictionarySourceProperties(kvp.Key) = If(kvp.Value IsNot Nothing, kvp.Value.ToString(), String.Empty)
+            End If
+        Next
+        Return True
+    End Function
+
     'преобразование соваря из типа object в тип string
     Public Shared Function ConvertToDictionaryOfString(ByVal source As Dictionary(Of String, Object), ByRef destCadastralData As Dictionary(Of String, String)) As Boolean
         Try

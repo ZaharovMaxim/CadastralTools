@@ -75,6 +75,33 @@ Public Class SelectCadastralObject
         Next
         Return result
     End Function
+    ''' <summary>
+    ''' Упорядочивает объекты списка по типу геометрии
+    ''' и возвращает результат в виде словаря, ключом которого является TypeGeometry.
+    ''' </summary>
+    ''' <param name="listCadastralObject">Список объектов StructureElement для группировки.</param>
+    ''' <returns>
+    ''' Словарь, где ключ — описание объекта (TypeGeometry), а значение — список объектов с этим описанием.
+    ''' </returns>
+    Public Shared Function getCadastralObjectByTypeGeometry(ByVal listCadastralObject As List(Of StructureElement)) As Dictionary(Of StructureElement.typeGeometryObject, List(Of StructureElement))
+        Dim result As New Dictionary(Of StructureElement.typeGeometryObject, List(Of StructureElement))
+        If listCadastralObject Is Nothing Then
+            Return result
+        End If
+        For Each cadastralObject As StructureElement In listCadastralObject
+            If cadastralObject Is Nothing Then
+                Continue For
+            End If
+            Dim typeGeometryEntity As StructureElement.typeGeometryObject = cadastralObject.TypeGeometry
+            ' Если ключа ещё нет — создаём список
+            If Not result.ContainsKey(typeGeometryEntity) Then
+                result(typeGeometryEntity) = New List(Of StructureElement)()
+            End If
+            ' Добавляем элемент в список
+            result(typeGeometryEntity).Add(cadastralObject)
+        Next
+        Return result
+    End Function
     ' Номер объекта и номер его контура читаем из одного поля в порядке listProjectNumber.
     Private Shared Function ProjectNumberText(keyParam As String) As String
         If String.IsNullOrWhiteSpace(keyParam) OrElse listProjectNumber Is Nothing Then Return Nothing
@@ -143,7 +170,7 @@ Public Class SelectCadastralObject
     ''' <returns>
     ''' Словарь, где ключ — проектный номер объекта (Number), а значение — несортированный список входящих контуров объектов.
     ''' </returns>
-    Public Shared Function getCadastralObjectCountersByNumber(ByVal numberObject As Integer, ByVal descriptionObject As String, listCadastralObject As List(Of StructureElement)) As Dictionary(Of Integer, List(Of StructureElement))
+    Public Shared Function getCadastralObjectCountersByNumber(ByVal numberObject As Integer, listCadastralObject As List(Of StructureElement), Optional descriptionObject As String = "") As Dictionary(Of Integer, List(Of StructureElement))
         Dim result As New Dictionary(Of Integer, List(Of StructureElement))
         If listCadastralObject Is Nothing Then
             Return result
@@ -152,9 +179,7 @@ Public Class SelectCadastralObject
             Return result
         End If
         If IsNothing(descriptionObject) = True Then
-            Return result
-        ElseIf descriptionObject.Trim.Length = 0 Then
-            Return result
+            descriptionObject = ""
         Else
             descriptionObject = descriptionObject.Trim
         End If
@@ -169,7 +194,16 @@ Public Class SelectCadastralObject
             Else
                 tempDeskObject = tempDeskObject.Trim
             End If
-            If tempDeskObject Like descriptionObject Then
+            If Not descriptionObject.Trim.Length = 0 Then
+                If tempDeskObject Like descriptionObject Then
+                    Dim keyParam As String = cadastralObject.KeyParameter
+                    If IsNothing(keyParam) = True Then Continue For
+                    If DataFormatting.GetNumberBeforeParenthesis(ProjectNumberText(keyParam)) = numberObject Then
+                        If Not result.ContainsKey(numberObject) Then result.Add(numberObject, New List(Of StructureElement))
+                        result(numberObject).Add(cadastralObject)
+                    End If
+                End If
+            Else
                 Dim keyParam As String = cadastralObject.KeyParameter
                 If IsNothing(keyParam) = True Then Continue For
                 If DataFormatting.GetNumberBeforeParenthesis(ProjectNumberText(keyParam)) = numberObject Then
