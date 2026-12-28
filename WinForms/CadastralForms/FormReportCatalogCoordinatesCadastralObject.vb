@@ -1,6 +1,11 @@
 Imports System.Runtime.InteropServices
 
 Public Class FormReportCatalogCoordinatesCadastralObject
+    ' Одни и те же названия используются при заполнении формы и выборе обработчика отчёта.
+    Friend Const ExcelOneSheet As String = "Все объекты на одном листе"
+    Friend Const ExcelSeparateSheets As String = "Каждый объект в своем листе"
+    Friend Const ExcelSeparateFiles As String = "Каждый объект в отдельном файле"
+    Friend Const ExcelWgs84 As String = "WGS84"
     Public boolShow As Boolean = False
     Public deskObject As String = ""
     Public arrayDoc As String() = Nothing
@@ -68,11 +73,10 @@ Public Class FormReportCatalogCoordinatesCadastralObject
     Private Sub RButton_Excel_CheckedChanged(sender As Object, e As EventArgs) Handles RButton_Excel.CheckedChanged
         If RButton_Excel.Checked = True Then
             listDocFiles = New List(Of String)
-            listDocFiles.Add("Все объекты на одном листе")
-            listDocFiles.Add("Каждый объект в своем листе")
-            listDocFiles.Add("Каждый объект в отдельном файле")
-            listDocFiles.Add("Для проекта межевания")
-            listDocFiles.Add("WGS84")
+            listDocFiles.Add(ExcelOneSheet)
+            listDocFiles.Add(ExcelSeparateSheets)
+            listDocFiles.Add(ExcelSeparateFiles)
+            listDocFiles.Add(ExcelWgs84)
             CBox_SelectTemplate.DataSource = Nothing
             CBox_SelectTemplate.DataSource = listDocFiles
         End If

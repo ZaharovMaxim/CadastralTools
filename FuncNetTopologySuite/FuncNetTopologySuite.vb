@@ -122,6 +122,42 @@ Public Class FuncNetTopologySuite
             Return outerPoly
         End Try
     End Function
+
+    ''' <summary>Создаёт MultiPolygon из двух отдельных полигонов с сохранением их границ и островков.</summary>
+    ''' <param name="firstPoly">Первый полигон задаёт фабрику геометрии и систему координат результата.</param>
+    ''' <param name="secondPoly">Второй полигон в той же системе координат.</param>
+    ''' <param name="userData">Общие данные мультиполигона. По умолчанию берутся из первого полигона.</param>
+    ''' <returns>Мультиполигон из двух частей или Nothing, если они не образуют корректный MultiPolygon.</returns>
+    Public Function CreateMultiPolygon(ByVal firstPoly As Polygon, ByVal secondPoly As Polygon,
+                                       Optional ByVal userData As StructureElement = Nothing) As MultiPolygon
+        Return CreateMultiPolygon(New Polygon() {firstPoly, secondPoly}, userData)
+    End Function
+
+    ''' <summary>Собирает полигоны в MultiPolygon в исходном порядке без слияния границ.
+    ''' Копирует геометрию каждой части вместе с внутренними кольцами и сохраняет ссылки на их UserData.</summary>
+    ''' <param name="polygons">Список или массив полигонов с одинаковым SRID. Допускается одна часть.</param>
+    ''' <param name="userData">Общие данные мультиполигона. По умолчанию берутся из первого полигона.</param>
+    ''' <returns>Nothing для пустого набора, отсутствующих или пустых частей, разных SRID либо
+    ''' некорректной геометрии. Части могут касаться в точках, но не перекрываться или иметь общее ребро.</returns>
+    Public Function CreateMultiPolygon(ByVal polygons As IEnumerable(Of Polygon),
+                                       Optional ByVal userData As StructureElement = Nothing) As MultiPolygon
+        If polygons Is Nothing Then Return Nothing
+
+        Dim parts As New List(Of Polygon)()
+        For Each part As Polygon In polygons
+            If part Is Nothing OrElse part.IsEmpty Then Return Nothing
+            If parts.Count > 0 AndAlso part.SRID <> parts(0).SRID Then Return Nothing
+            parts.Add(DirectCast(part.Copy(), Polygon))
+        Next
+        If parts.Count = 0 Then Return Nothing
+
+        Dim result As MultiPolygon = parts(0).Factory.CreateMultiPolygon(parts.ToArray())
+        If Not result.IsValid Then Return Nothing
+        result.UserData = If(userData Is Nothing, parts(0).UserData, userData)
+        Return result
+    End Function
+
+
     ' Проверяет, пересекаются ли два полигона
     Public Function DoPolygonsIntersect(polygon1 As Polygon, polygon2 As Polygon) As Boolean
         Try

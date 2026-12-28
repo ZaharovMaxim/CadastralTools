@@ -73,19 +73,20 @@ Public Class CatalogCoordinates
             If boolCSV = True Then
                 exportCSV(formCatalogCoordinates.CBox_SelectTemplate.Text)
             ElseIf boolExcel = True Then
-                If typeReport Like "Все участки в один файл" Then
-                    exportExcel("Все участки в один файл")
-                ElseIf typeReport Like "Каждый участок в отдельный файл" Then
-                    exportExcel("Каждый участок в отдельный файл")
-                ElseIf typeReport Like "WGS84" Then
-                    If IsNothing(exportParcelWGS84) = False Then
+                Select Case typeReport
+                    Case FormReportCatalogCoordinatesCadastralObject.ExcelWgs84
+                        If exportParcelWGS84 Is Nothing Then Throw New InvalidOperationException("Для вывода WGS84 требуется Civil 3D.")
                         For Each objCatalog As CatalogCoordinatesObject In listCatalog
-                            progressStep("DWG: объект " & objCatalog.ConditionNumber)
+                            progressStep("Excel WGS84: объект " & objCatalog.ConditionNumber)
                             exportParcelWGS84(objCatalog)
                         Next
-                        Exit Try
-                    End If
-                End If
+                    Case FormReportCatalogCoordinatesCadastralObject.ExcelOneSheet,
+                         FormReportCatalogCoordinatesCadastralObject.ExcelSeparateSheets,
+                         FormReportCatalogCoordinatesCadastralObject.ExcelSeparateFiles
+                        exportExcel(typeReport)
+                    Case Else
+                        Throw New InvalidOperationException("Неизвестный режим Excel: " & typeReport)
+                End Select
             ElseIf boolWord = True Then
                 exportWordFast(formCatalogCoordinates.CBox_SelectTemplate.Text)
             ElseIf boolCAD = True Then
@@ -152,6 +153,7 @@ Public Class CatalogCoordinates
             objCatalog.PrecisionPosition = precisionPosition
             objCatalog.PrecisionArea = precisionArea
             objCatalog.OutTotal = boolOutTotal
+            Dim nextNumber As Integer = 1
             For j As Integer = 0 To dictCounters.Count - 1
                 Dim numberCounter As Integer = dictCounters.ElementAt(j).Key
                 Dim tempCounter As Geometry = dictCounters.ElementAt(j).Value
@@ -188,12 +190,12 @@ Public Class CatalogCoordinates
                                 rowHeader.Number = "Контур №" & numberCounter.ToString
                                 objCatalog.Rows.Add(rowHeader)
                             End If
-                            addRingToRows(polygonCounter.ExteriorRing, objCatalog, listBlockReference, False)
+                            addRingToRows(polygonCounter.ExteriorRing, objCatalog, listBlockReference, nextNumber)
                             For k As Integer = 0 To polygonCounter.NumInteriorRings - 1
                                 Dim rowSeparator As New CatalogCoordinatesRow
                                 rowSeparator.kindRow = -1
                                 objCatalog.Rows.Add(rowSeparator)
-                                addRingToRows(polygonCounter.GetInteriorRingN(k), objCatalog, listBlockReference, True)
+                                addRingToRows(polygonCounter.GetInteriorRingN(k), objCatalog, listBlockReference, nextNumber)
                             Next k
                         End If
                     End If
@@ -203,6 +205,10 @@ Public Class CatalogCoordinates
                         If lineCounter.Length > 0 Then
                             objCatalog.IsRegion = False
                             objCatalog.TotalLength = objCatalog.TotalLength + lineCounter.Length
+                            ' Между непустыми частями одной линии оставляем одну пустую строку.
+                            If objCatalog.Rows.Count > 0 Then
+                                objCatalog.Rows.Add(New CatalogCoordinatesRow With {.kindRow = -1})
+                            End If
                             addLineToRows(lineCounter, objCatalog, listBlockReference)
                         End If
                     End If
@@ -212,21 +218,27 @@ Public Class CatalogCoordinates
         Next i
     End Sub
     '===============================================================================================================================
-    'добавление кольца (внешнего или дырки) в строки каталога
-    Private Sub addRingToRows(ByVal ring As LineString, ByVal objCatalog As CatalogCoordinatesObject, ByVal listBlockReference As Dictionary(Of String, Point), ByVal isHole As Boolean)
-        If IsNothing(ring) = True Then Exit Sub
-        Dim coords As Coordinate() = ring.Coordinates
-        If IsNothing(coords) = False Then
-            Dim count As Integer = coords.Length
-            If count > 1 Then
-                If coords(0).X = coords(count - 1).X And coords(0).Y = coords(count - 1).Y Then
-                    count = count - 1
-                End If
+    ' В кольце NTS первая координата уже повторяется. В каталог добавляем ту же точку
+    ' с её номером и атрибутами ровно один раз после последней уникальной вершины.
+    Private Sub addRingToRows(ring As LineString, objCatalog As CatalogCoordinatesObject,
+                              listBlockReference As Dictionary(Of String, Point), ByRef nextNumber As Integer)
+        If ring Is Nothing OrElse ring.IsEmpty Then Return
+        Dim coords = ring.Coordinates
+        Dim count = coords.Length
+        While count > 1 AndAlso coords(0).Equals2D(coords(count - 1))
+            count -= 1
+        End While
+        Dim firstRow = objCatalog.Rows.Count
+        For i As Integer = 0 To count - 1
+            Dim coord = coords(i)
+            addPointToRows(coord.X, coord.Y, coord.Z, objCatalog, listBlockReference)
+            Dim pointRow = objCatalog.Rows.Last()
+            If String.IsNullOrWhiteSpace(pointRow.Number) OrElse pointRow.Number.Trim() = "0" Then
+                pointRow.Number = nextNumber.ToString()
+                nextNumber += 1
             End If
-            For i As Integer = 0 To count - 1
-                addPointToRows(coords(i).X, coords(i).Y, coords(i).Z, objCatalog, listBlockReference)
-            Next i
-        End If
+        Next
+        objCatalog.Rows.Add(objCatalog.Rows(firstRow))
     End Sub
     'добавление линии в строки каталога
     Private Sub addLineToRows(ByVal line As LineString, ByVal objCatalog As CatalogCoordinatesObject, ByVal listBlockReference As Dictionary(Of String, Point))
@@ -337,20 +349,7 @@ Public Class CatalogCoordinates
                     Dim numbCounter As Integer = 1
                     Dim numOstrov As Integer = 0
                     Dim numPoint As Integer = 1
-                    Dim firstNumber As Integer = -1
-                    Dim firstPreficsif As String = ""
-                    Dim firstX As String = ""
-                    Dim firstY As String = ""
                     Dim deltaGeopoint As String = "0,10"
-                    'индекс последней точечной строки объекта (замыкание контура,
-                    'аналог ArrayKoordinate.GetUpperBound(1) в эталоне)
-                    Dim indexLastPoint As Integer = -1
-                    For iRow As Integer = objCatalog.Rows.Count - 1 To 0 Step -1
-                        If objCatalog.Rows(iRow).kindRow = 0 Then
-                            indexLastPoint = iRow
-                            Exit For
-                        End If
-                    Next
                     For iRow As Integer = 0 To objCatalog.Rows.Count - 1
                         Dim rowPoint As CatalogCoordinatesRow = objCatalog.Rows(iRow)
                         Dim n1 As String = rowPoint.Number
@@ -369,19 +368,15 @@ Public Class CatalogCoordinates
                             numbCounter = Val(Replace(rowPoint.Number, "Контур №", ""))
                             If numbCounter = 0 Then numbCounter = 1
                             numOstrov = 0
-                            firstNumber = -1
-                            firstPreficsif = ""
-                            firstX = ""
-                            firstY = ""
                             Continue For
                         ElseIf rowPoint.kindRow = -1 Then
-                            'остров (дырка)
-                            numOstrov += 1
+                            If objCatalog.IsRegion Then
+                                numOstrov += 1
+                            Else
+                                ' Следующая часть полилинии — отдельный контур, а не островок.
+                                numbCounter += 1
+                            End If
                             ParcelMif1.WriteLine(";;;;;;;;;;;;;;")
-                            firstNumber = -1
-                            firstPreficsif = ""
-                            firstX = ""
-                            firstY = ""
                             Continue For
                         End If
                         Dim prefNumber As String = ""
@@ -392,19 +387,6 @@ Public Class CatalogCoordinates
                         If Val(n1) = 0 Then
                             n1 = numPoint
                             numPoint += 1
-                        End If
-                        If firstNumber = -1 Then
-                            firstPreficsif = prefNumber
-                            firstNumber = n1
-                            firstX = CStr(rowPoint.X)
-                            firstY = CStr(rowPoint.Y)
-                        Else
-                            If iRow = indexLastPoint Then
-                                If CStr(rowPoint.X) Like firstX And CStr(rowPoint.Y) Like firstY Then
-                                    prefNumber = firstPreficsif
-                                    n1 = firstNumber
-                                End If
-                            End If
                         End If
                         Dim xish As Double = rowPoint.X
                         Dim yish As Double = rowPoint.Y
@@ -1013,13 +995,14 @@ Public Class CatalogCoordinates
                 Next
             Next
         Else
-            'PLINE <число вершин> — все точки объекта подряд
-            Dim countVertices As Integer = 0
+            ' Не соединяем конец одной части с началом следующей фиктивным отрезком.
+            If listRingsValid.Count > 1 Then
+                writerMif.WriteLine("PLINE MULTIPLE " & listRingsValid.Count)
+            Else
+                writerMif.WriteLine("PLINE " & listRingsValid(0).Count)
+            End If
             For Each ringItem As List(Of CatalogCoordinatesRow) In listRingsValid
-                countVertices += ringItem.Count
-            Next
-            writerMif.WriteLine("PLINE " & countVertices)
-            For Each ringItem As List(Of CatalogCoordinatesRow) In listRingsValid
+                If listRingsValid.Count > 1 Then writerMif.WriteLine(" " & ringItem.Count)
                 For Each rowPoint As CatalogCoordinatesRow In ringItem
                     writerMif.WriteLine(Math.Round(rowPoint.X, precisionPosition) & " " & Math.Round(rowPoint.Y, precisionPosition))
                 Next
@@ -1056,136 +1039,76 @@ Public Class CatalogCoordinates
         Next
     End Sub
     '===============================================================================================================================
-    'экспорт в MS Excel
-    'переписано максимально по образцу ExportCatalogCoordinatesParcels (SurvCivil2018(x64),
-    'Territory_planning_project\CatalogExportCoordinates.vb, строки 1365-2201)
-    'не перенесена ветка "МСК-WGS84" (требует AutoCAD Map 3D)
-    'typeCoord — режим вывода: "Все участки в один файл", "Каждый участок в отдельном листе"
-    'или "Каждый участок в отдельный файл"
-    Private Sub exportExcel(ByVal typeCoord As String)
-        Dim xlApp As Microsoft.Office.Interop.Excel.Application = Nothing
-        Dim xlBook As Microsoft.Office.Interop.Excel.Workbook = Nothing
-        Dim xlSheet As Microsoft.Office.Interop.Excel.Worksheet = Nothing
-        'формат числа координат (аналог userNumbFormat из эталона)
-        Dim userNumbFormat As String = "0.00"
-        For i As Integer = 0 To precisionPosition
-            If i = 0 Then
-                userNumbFormat = "0"
-            ElseIf i = 1 Then
-                userNumbFormat = userNumbFormat & ".0"
-            Else
-                userNumbFormat = userNumbFormat & "0"
-            End If
-        Next i
-        'формат числа площади/протяженности (аналог userSQRTFormat из эталона)
-        Dim userAreaFormat As String = "0.00"
-        For i As Integer = 0 To precisionArea
-            If i = 0 Then
-                userAreaFormat = "0"
-            ElseIf i = 1 Then
-                userAreaFormat = userAreaFormat & ".0"
-            Else
-                userAreaFormat = userAreaFormat & "0"
-            End If
-        Next i
+    ' Выбор папки выполняется до запуска Excel, чтобы при отмене не оставался скрытый процесс.
+    Private Sub exportExcel(mode As String)
+        Dim folder As String = Nothing
+        If mode = FormReportCatalogCoordinatesCadastralObject.ExcelSeparateFiles Then
+            Using dialog As New FolderBrowserDialog With {.Description = "Выберите папку для сохранения файлов Excel"}
+                If dialog.ShowDialog() <> DialogResult.OK Then Return
+                folder = dialog.SelectedPath
+            End Using
+        End If
+
+        Dim xlApp As Excel.Application = Nothing
+        Dim showReport As Boolean = False
         Try
-            xlApp = DirectCast(CreateObject("Excel.Application"), Microsoft.Office.Interop.Excel.Application)
-            If typeCoord Like "Каждый участок в отдельный файл" Then
-                'аналог ComboBox1 "Каждый участок в отдельный файл" (эталон, строки 1797-1994)
-                Dim dialogFolder As New FolderBrowserDialog()
-                dialogFolder.Description = "Выберите папку для сохранения файлов Excel"
-                If dialogFolder.ShowDialog() <> DialogResult.OK Then
-                    xlApp.Quit()
-                    xlApp = Nothing
-                    Exit Sub
-                End If
-                Dim NameDir As String = dialogFolder.SelectedPath
-                For Each objCatalog As CatalogCoordinatesObject In listCatalog
-                    progressStep("Excel: объект " & objCatalog.ConditionNumber)
-                    xlBook = xlApp.Workbooks.Add()
-                    xlSheet = DirectCast(xlBook.ActiveSheet, Microsoft.Office.Interop.Excel.Worksheet)
-                    setColumnsWidthExcel(xlSheet, objCatalog.ExtendedProperties)
-                    writeExcelObject(xlSheet, objCatalog, 1, userNumbFormat, userAreaFormat)
-                    Dim NameDoc As String = sanitizeFileName(objCatalog.ConditionNumber)
-                    If NameDoc.Length = 0 Then
-                        NameDoc = "catalog"
-                    End If
-                    Dim strSave As String = NameDir & "\" & NameDoc & ".xlsx"
-                    'защита от перезаписи существующего файла (аналог эталона)
-                    If IO.File.Exists(strSave) = True Then
-                        Dim rng As Random = New Random
-                        NameDoc = NameDoc & rng.Next
-                        strSave = NameDir & "\" & NameDoc & ".xlsx"
-                    End If
-                    xlBook.SaveAs(strSave)
-                    xlBook.Close()
-                    xlBook = Nothing
-                Next
-                xlApp.Quit()
-                xlApp = Nothing
-            ElseIf typeCoord Like "Каждый участок в отдельном листе" Then
-                'аналог ComboBox1 "Каждый участок в отдельном листе" (эталон, строки 1626-1796)
-                xlBook = xlApp.Workbooks.Add()
-                xlSheet = DirectCast(xlBook.ActiveSheet, Microsoft.Office.Interop.Excel.Worksheet)
-                For Each objCatalog As CatalogCoordinatesObject In listCatalog
-                    progressStep("Excel: объект " & objCatalog.ConditionNumber)
-                    Dim xlSheetNew As Microsoft.Office.Interop.Excel.Worksheet = DirectCast(xlBook.Sheets.Add(), Microsoft.Office.Interop.Excel.Worksheet)
-                    'имя листа (аналог NameSheet из эталона)
-                    Dim nameSheet As String = sanitizeFileName(objCatalog.ConditionNumber)
-                    nameSheet = nameSheet.Replace("_pxqc;", "")
-                    nameSheet = nameSheet.Replace("\", "_")
-                    nameSheet = nameSheet.Replace("/", "_")
-                    nameSheet = nameSheet.Replace(":", "_")
-                    nameSheet = nameSheet.Replace("*", "_")
-                    nameSheet = nameSheet.Replace(".", "_")
-                    nameSheet = nameSheet.Replace(",", "_")
-                    nameSheet = nameSheet.Replace("?", "_")
-                    nameSheet = nameSheet.Replace("[", "_")
-                    nameSheet = nameSheet.Replace("]", "_")
-                    If nameSheet.Length = 0 Then
-                        nameSheet = "catalog"
-                    End If
-                    If nameSheet.Length > 31 Then
-                        nameSheet = nameSheet.Substring(0, 31)
-                    End If
-                    Try
-                        xlSheetNew.Name = nameSheet
-                    Catch ex As Exception
-                    End Try
-                    xlSheetNew.Columns.Range("A:A").ColumnWidth = 16
-                    xlSheetNew.Columns.Range("B:B").ColumnWidth = 13
-                    xlSheetNew.Columns.Range("C:C").ColumnWidth = 13
-                    writeExcelSheetObject(xlSheetNew, objCatalog)
-                Next
+            xlApp = New Excel.Application()
+            WriteExcelCatalog(xlApp, mode, folder)
+            If folder Is Nothing Then
                 xlApp.Visible = True
-            Else
-                'аналог ComboBox1 "Все участки в один файл" (эталон, строки 1388-1625)
-                xlBook = xlApp.Workbooks.Add()
-                xlSheet = DirectCast(xlBook.ActiveSheet, Microsoft.Office.Interop.Excel.Worksheet)
-                Dim firstObject As Boolean = True
-                Dim StartRows As Integer = 1
-                For Each objCatalog As CatalogCoordinatesObject In listCatalog
-                    progressStep("Excel: объект " & objCatalog.ConditionNumber)
-                    If firstObject = True Then
-                        setColumnsWidthExcel(xlSheet, objCatalog.ExtendedProperties)
-                        firstObject = False
-                    End If
-                    StartRows = writeExcelObject(xlSheet, objCatalog, StartRows, userNumbFormat, userAreaFormat)
-                Next
-                xlApp.Visible = True
+                showReport = True
             End If
-        Catch ex As Exception
-            MsgBox("Ошибка при выводе в Excel: " & ex.Message)
-            If IsNothing(xlBook) = False Then
-                Try
-                    xlBook.Close(False)
-                Catch
-                End Try
-            End If
-            If IsNothing(xlApp) = False Then
+        Finally
+            If xlApp IsNot Nothing AndAlso Not showReport Then
+                xlApp.DisplayAlerts = False
                 xlApp.Quit()
             End If
         End Try
+    End Sub
+
+    ' Общая разметка для всех режимов. В Excel геодезические X и Y соответствуют Y и X чертежа.
+    Private Sub WriteExcelCatalog(xlApp As Excel.Application, mode As String, folder As String)
+        Dim separateFiles As Boolean = (mode = FormReportCatalogCoordinatesCadastralObject.ExcelSeparateFiles)
+        Dim separateSheets As Boolean = (mode = FormReportCatalogCoordinatesCadastralObject.ExcelSeparateSheets)
+        Dim coordFormat = If(precisionPosition > 0, "0." & New String("0"c, precisionPosition), "0")
+        Dim areaFormat = If(precisionArea > 0, "0." & New String("0"c, precisionArea), "0")
+        Dim book As Excel.Workbook = Nothing
+        Dim sheet As Excel.Worksheet = Nothing
+        Dim nextRow As Integer = 1
+
+        For Each objCatalog In listCatalog
+            progressStep("Excel: объект " & objCatalog.ConditionNumber)
+            If book Is Nothing Then
+                book = xlApp.Workbooks.Add(Excel.XlWBATemplate.xlWBATWorksheet)
+                sheet = DirectCast(book.ActiveSheet, Excel.Worksheet)
+            ElseIf separateSheets Then
+                sheet = DirectCast(book.Worksheets.Add(After:=sheet), Excel.Worksheet)
+            End If
+
+            If separateSheets Then
+                Dim name = sanitizeFileName(objCatalog.ConditionNumber).Replace("[", "_").Replace("]", "_").Trim("'"c)
+                If name.Length = 0 Then name = "catalog"
+                sheet.Name = Left(name, 31)
+            End If
+            If separateSheets OrElse separateFiles Then nextRow = 1
+            If nextRow = 1 Then setColumnsWidthExcel(sheet, objCatalog.ExtendedProperties)
+            nextRow = writeExcelObject(sheet, objCatalog, nextRow, coordFormat, areaFormat)
+
+            If separateFiles Then
+                Dim name = sanitizeFileName(objCatalog.ConditionNumber)
+                If name.Length = 0 Then name = "catalog"
+                Dim destination = Path.Combine(folder, name & ".xlsx")
+                Dim suffix As Integer = 2
+                While File.Exists(destination)
+                    destination = Path.Combine(folder, name & "_" & suffix & ".xlsx")
+                    suffix += 1
+                End While
+                book.SaveAs(destination, Excel.XlFileFormat.xlOpenXMLWorkbook)
+                book.Close(False)
+                book = Nothing
+            End If
+        Next
+        If separateSheets AndAlso book IsNot Nothing Then book.Worksheets(1).Activate()
     End Sub
     'ширина колонок листа Excel (аналог блока If StartRows = 2 из эталона)
     Private Sub setColumnsWidthExcel(ByVal xlSheet As Microsoft.Office.Interop.Excel.Worksheet, ByVal extended As Boolean)
@@ -1338,19 +1261,14 @@ Public Class CatalogCoordinates
                 CellRng.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
                 CellRng.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
                 CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-                'обозначение точки (с авто-нумерацией, как в CSV)
-                Dim namePoint As String = row.Number
-                If IsNothing(namePoint) = True Then namePoint = ""
-                namePoint = namePoint.Trim
-                Dim testName As String = namePoint
-                If testName.Length > 1 And IsNumeric(testName) = False Then
-                    testName = Mid(testName, 2)
-                End If
-                If testName.Length = 0 OrElse Val(testName) = 0 Then
+                ' Название вершины может содержать буквенный префикс или ведущие нули.
+                Dim namePoint = If(row.Number, String.Empty).Trim()
+                If namePoint.Length = 0 OrElse namePoint = "0" Then
                     namePoint = numPoint.ToString
                     numPoint += 1
                 End If
-                xlSheet.Cells(currentRow, 1).Value = namePoint
+                cell1.NumberFormat = "@"
+                cell1.Value2 = namePoint
                 'X записывается в колонку 3, Y — в колонку 2 (порядок эталона сохранен)
                 cell1 = xlSheet.Cells(currentRow, 3)
                 cell1.NumberFormat = userNumbFormat
@@ -1408,153 +1326,6 @@ Public Class CatalogCoordinates
         End If
         Return currentRow
     End Function
-    'запись таблицы одного объекта на отдельный лист Excel
-    'максимально похоже на блок "Каждый участок в отдельном листе" эталона (CatalogExportCoordinates.vb, 1626-1796)
-    'отличия эталона от ветки "в один файл": координаты пишутся текстом через FuncFormatNumb,
-    'без перестановки X/Y и без дополнительных колонок (Метод, Mt)
-    Private Sub writeExcelSheetObject(ByVal xlSheet As Microsoft.Office.Interop.Excel.Worksheet, ByVal objCatalog As CatalogCoordinatesObject)
-        Dim currentRow As Integer = 2 'таблица начинается со 2-й строки (аналог StartRows += 1 эталона)
-        Dim cell1 As Microsoft.Office.Interop.Excel.Range 'первая ячейка в строке
-        Dim cell2 As Microsoft.Office.Interop.Excel.Range 'последняя ячейка в строке
-        Dim CellRng As Microsoft.Office.Interop.Excel.Range 'массив ячеек
-        'условный номер
-        Dim conditionalParcel As String = objCatalog.ConditionNumber
-        Dim numberParcel As Integer = 1
-        If Integer.TryParse(conditionalParcel.ToString, numberParcel) = False Then
-            numberParcel = DataFormatting.GetNumberBeforeParenthesis(conditionalParcel)
-        End If
-        cell1 = xlSheet.Cells(currentRow, 1)
-        cell2 = xlSheet.Cells(currentRow, 3)
-        CellRng = xlSheet.Range(cell1, cell2)
-        CellRng.Merge(Type.Missing)
-        cell1.Font.Name = "Times New Roman"
-        cell1.Font.Bold = 1
-        cell1.Font.Size = 12
-        cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-        cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-        CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-        cell1.Value = "Условный номер (обозначение): " & numberParcel.ToString
-        '===========================================================================
-        cell1 = xlSheet.Cells(currentRow + 1, 1)
-        cell2 = xlSheet.Cells(currentRow + 2, 1)
-        CellRng = xlSheet.Range(cell1, cell2)
-        CellRng.Merge(Type.Missing)
-        cell1.Font.Name = "Times New Roman"
-        cell1.Font.Bold = 1
-        cell1.Font.Size = 12
-        cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-        cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-        CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-        cell1.Value = "Обозначение" & vbLf & "характерных" & vbLf & "точек границ"
-        CellRng.WrapText = True
-        '===========================================================================
-        cell1 = xlSheet.Cells(currentRow + 1, 2)
-        cell2 = xlSheet.Cells(currentRow + 1, 3)
-        CellRng = xlSheet.Range(cell1, cell2)
-        CellRng.Merge(Type.Missing)
-        cell1.Font.Name = "Times New Roman"
-        cell1.Font.Bold = 1
-        cell1.Font.Size = 12
-        cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-        cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-        CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-        cell1.Value = "Координаты, м"
-        '===========================================================================
-        cell1 = xlSheet.Cells(currentRow + 2, 2)
-        cell1.Font.Name = "Times New Roman"
-        cell1.Font.Bold = 1
-        cell1.Font.Size = 12
-        cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-        cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-        cell1.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-        cell1.Value = "X"
-        '===========================================================================
-        cell1 = xlSheet.Cells(currentRow + 2, 3)
-        cell1.Font.Name = "Times New Roman"
-        cell1.Font.Bold = 1
-        cell1.Font.Size = 12
-        cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-        cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-        cell1.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-        cell1.Value = "Y"
-        '===========================================================================
-        'записываем координаты
-        currentRow = currentRow + 3
-        Dim numPoint As Integer = 1
-        For Each row As CatalogCoordinatesRow In objCatalog.Rows
-            If row.kindRow = 1 Then
-                'строка контура
-                cell1 = xlSheet.Cells(currentRow, 1)
-                cell2 = xlSheet.Cells(currentRow, 3)
-                CellRng = xlSheet.Range(cell1, cell2)
-                CellRng.Merge(Type.Missing)
-                cell1.Font.Name = "Times New Roman"
-                cell1.Font.Size = 12
-                cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-                cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-                CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-                cell1.Value = row.Number
-                currentRow += 1
-            ElseIf row.kindRow = -1 Then
-                'остров (дырка) — пустая объединенная строка-разделитель
-                cell1 = xlSheet.Cells(currentRow, 1)
-                cell2 = xlSheet.Cells(currentRow, 3)
-                CellRng = xlSheet.Range(cell1, cell2)
-                CellRng.Merge(Type.Missing)
-                cell1.Font.Name = "Times New Roman"
-                cell1.Font.Size = 12
-                cell1.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-                cell1.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-                CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-                cell1.Value = ""
-                currentRow += 1
-            Else
-                'координаты (текстом через FuncFormatNumb, как в эталоне)
-                cell1 = xlSheet.Cells(currentRow, 1)
-                cell2 = xlSheet.Cells(currentRow, 3)
-                CellRng = xlSheet.Range(cell1, cell2)
-                CellRng.Font.Name = "Times New Roman"
-                CellRng.Font.Size = 12
-                CellRng.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-                CellRng.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-                CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-                'обозначение точки (с авто-нумерацией, как в CSV)
-                Dim namePoint As String = row.Number
-                If IsNothing(namePoint) = True Then namePoint = ""
-                namePoint = namePoint.Trim
-                Dim testName As String = namePoint
-                If testName.Length > 1 And IsNumeric(testName) = False Then
-                    testName = Mid(testName, 2)
-                End If
-                If testName.Length = 0 OrElse Val(testName) = 0 Then
-                    namePoint = numPoint.ToString
-                    numPoint += 1
-                End If
-                xlSheet.Cells(currentRow, 1).Value = namePoint
-                xlSheet.Cells(currentRow, 2).Value = formatCoord(row.X)
-                xlSheet.Cells(currentRow, 3).Value = formatCoord(row.Y)
-                currentRow += 1
-            End If
-        Next
-        If boolOutTotal = True Then
-            'итог: площадь или протяженность (аналог FlagArea из эталона)
-            cell1 = xlSheet.Cells(currentRow, 1)
-            cell2 = xlSheet.Cells(currentRow, 3)
-            CellRng = xlSheet.Range(cell1, cell2)
-            CellRng.Font.Name = "Times New Roman"
-            CellRng.Font.Size = 12
-            CellRng.HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter
-            CellRng.VerticalAlignment = Microsoft.Office.Interop.Excel.XlVAlign.xlVAlignCenter
-            CellRng.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous
-            If objCatalog.IsRegion = True Then
-                xlSheet.Cells(currentRow, 1).Value = "Площадь "
-                xlSheet.Cells(currentRow, 3).Value = Math.Round(objCatalog.TotalArea, precisionArea) & " кв.м"
-            Else
-                xlSheet.Cells(currentRow, 1).Value = "Протяженность "
-                xlSheet.Cells(currentRow, 3).Value = Math.Round(objCatalog.TotalLength, precisionPosition) & " м"
-            End If
-        End If
-    End Sub
     '===============================================================================================================================
     'экспорт в MS Word (быстрая версия: таблица создаётся сразу нужного размера,
     'форматирование применяется блоками до заполнения ячеек)
